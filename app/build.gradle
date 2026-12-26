@@ -50,9 +50,9 @@ android {
 
         namespace 'me.tsukanov.counter'
         applicationId 'me.tsukanov.counter.pregled'
-        versionCode 5
+        versionCode 6
         // The second part is the original version this fork is based on
-        versionName "1.4-${rootProject.ext.appVersion}"
+        versionName "1.5-${rootProject.ext.appVersion}"
 
         testInstrumentationRunner "android.test.InstrumentationTestRunner"
     }

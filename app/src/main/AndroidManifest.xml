@@ -46,6 +46,11 @@
         android:parentActivityName=".activities.OverviewActivity" />
 
     <activity
+        android:name=".activities.RecordsActivity"
+        android:label="@string/overview_title"
+        android:parentActivityName=".activities.OverviewActivity" />
+
+    <activity
         android:name=".activities.SettingsActivity"
         android:label="@string/settings_title" />
 

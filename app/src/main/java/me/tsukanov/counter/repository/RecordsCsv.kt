@@ -11,7 +11,7 @@ object RecordsCsv {
         // Lets spreadsheet apps recognize UTF-8
         output.append(Char(0xFEFF))
         val printer = CSVPrinter(output, CSVFormat.DEFAULT)
-        printer.printRecord("Counter", "Date", "Time", "Value", "Type", "From", "To")
+        printer.printRecord("Counter", "Date", "Time", "Value", "Type", "From", "To", "Added")
         for (r in records) {
             when (r) {
                 is CounterRecord.Click -> printer.printTimed(r, r.at, "click")
@@ -19,11 +19,13 @@ object RecordsCsv {
                 is CounterRecord.Correction -> printer.printTimed(r, r.at, "correction")
 
                 is CounterRecord.Summary ->
-                    printer.printRecord(r.counterName, "", "", r.value, "summary without times", r.from, r.to)
+                    printer.printRecord(r.counterName, "", "", r.value, "summary without times", r.from, r.to, added(r))
             }
         }
         printer.flush()
     }
+
+    private fun added(record: CounterRecord): String = record.added?.toString("yyyy-MM-dd HH:mm:ss") ?: ""
 
     private fun CSVPrinter.printTimed(record: CounterRecord, at: DateTime, type: String) {
         printRecord(
@@ -34,6 +36,7 @@ object RecordsCsv {
             type,
             "",
             "",
+            added(record),
         )
     }
 }

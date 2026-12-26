@@ -80,7 +80,7 @@
   <string name="overview_sum">Sum</string>
   <string name="overview_all_years">All</string>
   <string name="overview_per_month">%s/mo</string>
-  <string name="overview_legend">/mo: average per month\n* Includes a yearly total entered without detailed times.</string>
+  <string name="overview_legend">Tap a row to see its records.\n/mo: average per month\n* Includes a yearly total entered without detailed times.</string>
   <string name="overview_empty">Put counters that belong together into a group to see them by year, add them up and compare them.</string>
   <string name="overview_ungrouped">Not in any group: %s</string>
   <string name="group_new">New group</string>
@@ -94,6 +94,17 @@
   <string name="group_no_counters">Pick at least one counter.</string>
   <string name="group_delete">Delete group</string>
   <string name="group_delete_confirmation">Delete this group? Its counters and records will stay.</string>
+  <string name="records_title">%1$s · %2$s</string>
+  <string name="records_empty">No records here.</string>
+  <string name="record_name_and_value" translatable="false">%1$s  %2$s</string>
+  <string name="record_counted">Counts at: %s</string>
+  <string name="record_correction">Counts at: %s · correction</string>
+  <string name="record_summary">Counts for: %1$s to %2$s · total without times</string>
+  <string name="record_added">Added: %s</string>
+  <string name="record_added_unknown">not known</string>
+  <string name="record_edit">Edit record</string>
+  <string name="record_missing">This record no longer exists.</string>
+  <string name="record_delete_confirmation">Delete this record? The counter will change by its value.</string>
   <string name="summary_title">Enter a yearly total</string>
   <string name="summary_counter">Counter</string>
   <string name="summary_year">Year</string>

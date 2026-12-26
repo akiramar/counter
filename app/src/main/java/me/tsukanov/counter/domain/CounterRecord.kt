@@ -8,6 +8,12 @@ sealed interface CounterRecord {
     val counterName: String
     val value: Int
 
+    /** Identifies a stored record. */
+    val id: Long?
+
+    /** When the record was really made, or null if that isn't known. */
+    val added: DateTime?
+
     /** The year this record counts towards. */
     val year: Int
 
@@ -16,6 +22,8 @@ sealed interface CounterRecord {
         override val counterName: String,
         override val value: Int,
         val at: DateTime,
+        override val id: Long? = null,
+        override val added: DateTime? = null,
     ) : CounterRecord {
         override val year: Int get() = at.year
     }
@@ -25,6 +33,8 @@ sealed interface CounterRecord {
         override val counterName: String,
         override val value: Int,
         val at: DateTime,
+        override val id: Long? = null,
+        override val added: DateTime? = null,
     ) : CounterRecord {
         override val year: Int get() = at.year
     }
@@ -35,6 +45,8 @@ sealed interface CounterRecord {
         override val value: Int,
         val from: YearMonth,
         val to: YearMonth,
+        override val id: Long? = null,
+        override val added: DateTime? = null,
     ) : CounterRecord {
         override val year: Int get() = from.year
     }

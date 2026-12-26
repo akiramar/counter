@@ -108,6 +108,7 @@ class SqliteCounterStorage(
                         put("value", summary.value)
                         put("period_from", summary.from.toString())
                         put("period_to", summary.to.toString())
+                        put("added", DateTime().toString())
                     },
                 )
             }
@@ -117,12 +118,33 @@ class SqliteCounterStorage(
 
     override fun readRecords(): List<CounterRecord> = helper.readableDatabase.rawQuery(
         """
-        SELECT c.name, r.kind, r.value, r.at, r.period_from, r.period_to
+        SELECT c.name, r.kind, r.value, r.at, r.period_from, r.period_to, r.id, r.added
         FROM records r JOIN counters c ON c.id = r.counter_id
         ORDER BY substr(coalesce(r.at, r.period_from), 1, 7), r.at IS NOT NULL, julianday(r.at), r.id
         """,
         null,
     ).use { cursor -> cursor.map(::toRecord) }
+
+    override fun updateRecord(record: CounterRecord) {
+        helper.writableDatabase.transaction {
+            val values = ContentValues().apply { put("value", record.value) }
+            when (record) {
+                is CounterRecord.Click -> values.put("at", record.at.toString())
+                is CounterRecord.Correction -> values.put("at", record.at.toString())
+                is CounterRecord.Summary -> values.put("period_from", record.from.toString())
+            }
+            if (record !is CounterRecord.Summary) {
+                idOf(this, record.counterName)?.let { values.put("counter_id", it) }
+            }
+            update("records", values, "id = ?", arrayOf(record.id!!.toString()))
+        }
+        broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
+    }
+
+    override fun deleteRecord(id: Long) {
+        helper.writableDatabase.delete("records", "id = ?", arrayOf(id.toString()))
+        broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
+    }
 
     override fun readGroups(): List<CounterGroup> {
         val db = helper.readableDatabase
@@ -225,6 +247,7 @@ class SqliteCounterStorage(
                 put("value", value)
                 // With the UTC offset, so that a click keeps its local date after travelling
                 put("at", at.toString())
+                put("added", DateTime().toString())
             },
         )
     }
@@ -232,10 +255,12 @@ class SqliteCounterStorage(
     private fun toRecord(cursor: Cursor): CounterRecord {
         val name = cursor.getString(0)
         val value = cursor.getInt(2)
+        val id = cursor.getLong(6)
+        val added = cursor.getString(7)?.let(DateTime::parse)
         return when (val kind = cursor.getString(1)) {
-            KIND_CLICK -> CounterRecord.Click(name, value, DateTime.parse(cursor.getString(3)))
+            KIND_CLICK -> CounterRecord.Click(name, value, DateTime.parse(cursor.getString(3)), id, added)
 
-            KIND_CORRECTION -> CounterRecord.Correction(name, value, DateTime.parse(cursor.getString(3)))
+            KIND_CORRECTION -> CounterRecord.Correction(name, value, DateTime.parse(cursor.getString(3)), id, added)
 
             KIND_SUMMARY ->
                 CounterRecord.Summary(
@@ -243,6 +268,8 @@ class SqliteCounterStorage(
                     value,
                     YearMonth.parse(cursor.getString(4)),
                     YearMonth.parse(cursor.getString(5)),
+                    id,
+                    added,
                 )
 
             else -> error("Unknown kind of record: $kind")
@@ -257,7 +284,7 @@ class SqliteCounterStorage(
         return result
     }
 
-    private class Helper(context: Context) : SQLiteOpenHelper(context, "records.db", null, 2) {
+    private class Helper(context: Context) : SQLiteOpenHelper(context, "records.db", null, 3) {
         override fun onConfigure(db: SQLiteDatabase) {
             db.setForeignKeyConstraintsEnabled(true)
         }
@@ -273,7 +300,8 @@ class SqliteCounterStorage(
                   value INTEGER NOT NULL,
                   at TEXT,
                   period_from TEXT,
-                  period_to TEXT
+                  period_to TEXT,
+                  added TEXT
                 )
                 """,
             )
@@ -306,6 +334,11 @@ class SqliteCounterStorage(
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
             if (oldVersion < 2) {
                 createGroups(db)
+            }
+            if (oldVersion < 3) {
+                db.execSQL("ALTER TABLE records ADD COLUMN added TEXT")
+                // Picked and imported times have no milliseconds. The others are from the moment of the click.
+                db.execSQL("UPDATE records SET added = at WHERE at NOT LIKE '%.000%'")
             }
         }
     }

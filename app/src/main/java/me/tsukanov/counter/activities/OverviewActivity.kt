@@ -67,6 +67,14 @@ class OverviewActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
+    private fun showRecords(group: CounterGroup, year: Int?) {
+        val intent = Intent(this, RecordsActivity::class.java).putExtra(RecordsActivity.EXTRA_GROUP_ID, group.id)
+        if (year != null) {
+            intent.putExtra(RecordsActivity.EXTRA_YEAR, year)
+        }
+        startActivity(intent)
+    }
+
     private fun showOverview() {
         val storage = CounterApplication.component!!.localStorage()!!
         val groups = storage.readGroups()
@@ -103,9 +111,9 @@ class OverviewActivity : AppCompatActivity() {
             val showSum = group.showSum && severalCounters
             val showRatio = group.showRatio && severalCounters
             addHeader(table, group.counterNames, showSum, showRatio)
-            overview.rows.forEach { addRow(table, it, showSum, showRatio) }
+            overview.rows.forEach { addRow(table, group, it, showSum, showRatio) }
             if (overview.rows.size > 1) {
-                addRow(table, overview.total, showSum, showRatio)
+                addRow(table, group, overview.total, showSum, showRatio)
             }
         }
         container.addView(view)
@@ -124,8 +132,18 @@ class OverviewActivity : AppCompatActivity() {
         table.addView(row)
     }
 
-    private fun addRow(table: TableLayout, row: YearlyOverview.Row, showSum: Boolean, showRatio: Boolean) {
+    private fun addRow(
+        table: TableLayout,
+        group: CounterGroup,
+        row: YearlyOverview.Row,
+        showSum: Boolean,
+        showRatio: Boolean,
+    ) {
         val view = TableRow(this)
+        val background = TypedValue()
+        theme.resolveAttribute(android.R.attr.selectableItemBackground, background, true)
+        view.setBackgroundResource(background.resourceId)
+        view.setOnClickListener { showRecords(group, row.year) }
         view.addView(
             text(row.year?.toString() ?: getString(R.string.overview_all_years), bold = true, gravity = Gravity.START),
         )

@@ -194,12 +194,63 @@ class SqliteCounterStorageTest {
             )
             db.execSQL("INSERT INTO counters VALUES (1, 'P')")
             db.execSQL("INSERT INTO records VALUES (1, 1, 'summary', 29, NULL, '2023-06', '2023-12')")
+            db.execSQL(
+                "INSERT INTO records VALUES (2, 1, 'click', 1, '2026-12-26T15:42:37.445+01:00', NULL, NULL), " +
+                    "(3, 1, 'click', 1, '2026-12-25T15:42:00.000+01:00', NULL, NULL)",
+            )
             db.version = 1
         }
 
         storage.writeGroup(CounterGroup(null, "G", listOf("P"), showSum = true, showRatio = true))
 
-        assertEquals(29, storage.read("P").value)
+        assertEquals(31, storage.read("P").value)
+        val (summary, picked, live) = storage.readRecords()
+        assertNull(summary.added)
+        assertNull(picked.added)
+        assertEquals((live as CounterRecord.Click).at, live.added)
         assertEquals(listOf("P"), storage.readGroups().single().counterNames)
+    }
+
+    @Test
+    fun recordsKnowWhenTheyWereReallyAdded() {
+        val start = DateTime()
+        storage.write(IntegerCounter("P", 5, DateTime(2024, 5, 1, 12, 0)))
+        storage.click("P", 1, DateTime(2025, 5, 1, 12, 0))
+        storage.writeSummary(summary(10, year = 2023))
+
+        val records = storage.readRecords()
+        assertEquals(3, records.size)
+        records.forEach { assertFalse(it.added!!.isBefore(start)) }
+    }
+
+    @Test
+    fun recordsCanBeCorrected() {
+        storage.write(IntegerCounter("P"))
+        storage.write(IntegerCounter("R"))
+        storage.click("P", 1)
+        storage.writeSummary(summary(10))
+        val (total, click) = storage.readRecords()
+        val time = DateTime.parse("2025-03-04T05:06:07+01:00")
+
+        storage.updateRecord((click as CounterRecord.Click).copy(counterName = "R", value = -1, at = time))
+        storage.updateRecord((total as CounterRecord.Summary).copy(value = 20, from = YearMonth(2024, 6)))
+
+        val (changedTotal, changedClick) = storage.readRecords()
+        assertEquals(total.copy(value = 20, from = YearMonth(2024, 6)), changedTotal)
+        assertEquals("R", changedClick.counterName)
+        assertEquals(time.millis, (changedClick as CounterRecord.Click).at.millis)
+        assertEquals(click.added, changedClick.added)
+        assertEquals(listOf(20, -1), storage.readAll(false).map { it.value })
+    }
+
+    @Test
+    fun deletingARecordOnlyRemovesItsValue() {
+        storage.write(IntegerCounter("P"))
+        repeat(3) { storage.click("P", 1) }
+
+        storage.deleteRecord(storage.readRecords()[1].id!!)
+
+        assertEquals(2, storage.read("P").value)
+        assertEquals(2, storage.readRecords().size)
     }
 }

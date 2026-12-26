@@ -77,7 +77,7 @@
   <string name="overview_sum">Zbroj</string>
   <string name="overview_all_years">Sve</string>
   <string name="overview_per_month">%s/mj</string>
-  <string name="overview_legend">/mj: prosjek po mjesecu\n* Sadrži godišnji zbroj unesen bez detaljnih vremena.</string>
+  <string name="overview_legend">Dodirni redak za popis zapisa.\n/mj: prosjek po mjesecu\n* Sadrži godišnji zbroj unesen bez detaljnih vremena.</string>
   <string name="overview_empty">Stavi brojače koji idu zajedno u skupinu, pa ćeš ih vidjeti po godinama, zbrojiti i usporediti.</string>
   <string name="overview_ungrouped">Izvan skupina: %s</string>
   <string name="group_new">Nova skupina</string>
@@ -91,6 +91,16 @@
   <string name="group_no_counters">Odaberi barem jedan brojač.</string>
   <string name="group_delete">Izbriši skupinu</string>
   <string name="group_delete_confirmation">Izbrisati skupinu? Brojači i zapisi ostaju.</string>
+  <string name="records_title">%1$s · %2$s</string>
+  <string name="records_empty">Ovdje nema zapisa.</string>
+  <string name="record_counted">Računa se: %s</string>
+  <string name="record_correction">Računa se: %s · ispravak</string>
+  <string name="record_summary">Računa se za: %1$s do %2$s · zbroj bez vremena</string>
+  <string name="record_added">Dodano: %s</string>
+  <string name="record_added_unknown">nepoznato</string>
+  <string name="record_edit">Uredi zapis</string>
+  <string name="record_missing">Ovaj zapis više ne postoji.</string>
+  <string name="record_delete_confirmation">Izbrisati zapis? Brojač će se promijeniti za njegovu vrijednost.</string>
   <string name="summary_title">Unos godišnjeg zbroja</string>
   <string name="summary_counter">Brojač</string>
   <string name="summary_year">Godina</string>
