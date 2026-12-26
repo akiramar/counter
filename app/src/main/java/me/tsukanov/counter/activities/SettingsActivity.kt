@@ -4,7 +4,6 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.os.Bundle
 import android.view.MenuItem
-import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.Preference
 import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.MaterialToolbar
@@ -14,7 +13,7 @@ import me.tsukanov.counter.view.SettingsFragment
 import me.tsukanov.counter.view.Themes
 
 class SettingsActivity :
-    AppCompatActivity(),
+    MenuActivity(),
     Preference.OnPreferenceChangeListener,
     OnSharedPreferenceChangeListener {
     private var sharedPrefs: SharedPreferences? = null

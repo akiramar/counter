@@ -6,7 +6,6 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.ListView
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.preference.PreferenceManager
@@ -28,7 +27,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 /** Shows the records behind one row of the overview in a sortable table, and lets the user correct them. */
-class RecordsActivity : AppCompatActivity() {
+class RecordsActivity : MenuActivity() {
     private lateinit var adapter: RecordsAdapter
     private var order = RecordOrder(Column.COUNTED, descending = true)
     private var grouping = RecordGrouping.NONE
@@ -42,7 +41,9 @@ class RecordsActivity : AppCompatActivity() {
         Themes.initCurrentTheme(PreferenceManager.getDefaultSharedPreferences(this))
         super.onCreate(savedInstanceState)
         setContentView(R.layout.layout_records)
-        findViewById<MaterialToolbar>(R.id.recordsToolbar).setNavigationOnClickListener { finish() }
+        val toolbar = findViewById<MaterialToolbar>(R.id.recordsToolbar)
+        setSupportActionBar(toolbar)
+        toolbar.setNavigationOnClickListener { finish() }
 
         if (savedInstanceState != null) {
             order =
@@ -109,6 +110,10 @@ class RecordsActivity : AppCompatActivity() {
         val counterName = intent.getStringExtra(EXTRA_COUNTER_NAME)
         val (title, names, showSum) =
             if (counterName != null) {
+                if (storage.readAll(false).none { it!!.name == counterName }) {
+                    finish()
+                    return
+                }
                 Triple(counterName, listOf(counterName), false)
             } else {
                 val group = storage.readGroups().find { it.id == intent.getLongExtra(EXTRA_GROUP_ID, -1) }
@@ -119,7 +124,7 @@ class RecordsActivity : AppCompatActivity() {
                 Triple(group.name, group.counterNames, group.showSum && group.counterNames.size > 1)
             }
         val yearName = year?.toString() ?: getString(R.string.overview_all_years)
-        findViewById<MaterialToolbar>(R.id.recordsToolbar).title = getString(R.string.records_title, title, yearName)
+        supportActionBar!!.title = getString(R.string.records_title, title, yearName)
 
         for ((column, header) in HEADERS) {
             val arrow = if (order.descending) " ▼" else " ▲"

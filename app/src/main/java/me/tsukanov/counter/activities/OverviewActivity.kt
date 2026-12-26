@@ -12,7 +12,6 @@ import android.widget.LinearLayout
 import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.MaterialToolbar
@@ -31,7 +30,7 @@ import org.joda.time.LocalDate
 import java.text.NumberFormat
 
 /** Shows a table by year for every group of counters the user has put together. */
-class OverviewActivity : AppCompatActivity() {
+class OverviewActivity : MenuActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         Themes.initCurrentTheme(PreferenceManager.getDefaultSharedPreferences(this))
         super.onCreate(savedInstanceState)
@@ -68,6 +67,7 @@ class OverviewActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        super.onCreateOptionsMenu(menu)
         menuInflater.inflate(R.menu.overview_menu, menu)
         // Yearly totals belong to a counter, not to a group
         menu.findItem(R.id.menu_add_summary).isVisible = isByCounter()

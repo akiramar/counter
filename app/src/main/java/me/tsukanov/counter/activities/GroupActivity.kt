@@ -6,7 +6,6 @@ import android.view.MenuItem
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.checkbox.MaterialCheckBox
@@ -18,7 +17,7 @@ import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.view.Themes
 
 /** Lets the user decide which counters belong together, and whether to add them up and compare them. */
-class GroupActivity : AppCompatActivity() {
+class GroupActivity : MenuActivity() {
     private val storage get() = CounterApplication.component!!.localStorage()!!
     private val groupId: Long? get() = intent.getLongExtra(EXTRA_GROUP_ID, -1).takeIf { it >= 0 }
     private val checkBoxes = mutableListOf<MaterialCheckBox>()
@@ -51,12 +50,22 @@ class GroupActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // The settings, which can be opened from here, can remove or replace everything
+        val isGroupGone = groupId != null && storage.readGroups().none { it.id == groupId }
+        if (isGroupGone || storage.readAll(false).map { it!!.name } != checkBoxes.map { it.text.toString() }) {
+            finish()
+        }
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putStringArrayList(STATE_CHECKED, ArrayList(checkedNames()))
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        super.onCreateOptionsMenu(menu)
         menuInflater.inflate(R.menu.group_menu, menu)
         menu.findItem(R.id.menu_delete_group).isVisible = groupId != null
         return true

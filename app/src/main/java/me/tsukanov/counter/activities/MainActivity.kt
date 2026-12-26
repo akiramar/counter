@@ -16,8 +16,6 @@ import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.view.menu.MenuBuilder
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.content.edit
@@ -36,7 +34,7 @@ import me.tsukanov.counter.view.CounterImport
 import me.tsukanov.counter.view.CountersListFragment
 import me.tsukanov.counter.view.Themes.Companion.initCurrentTheme
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : MenuActivity() {
     private var toolbar: MaterialToolbar? = null
     private var navigationLayout: DrawerLayout? = null
     private var sharedPrefs: SharedPreferences? = null
@@ -177,10 +175,8 @@ class MainActivity : AppCompatActivity() {
         return super.onKeyDown(keyCode, event) || selectedCounterFragment!!.onKeyDown(keyCode, event)
     }
 
-    @SuppressLint("RestrictedApi") // There is no public way to show icons in the overflow menu
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.main_menu, menu)
-        (menu as? MenuBuilder)?.setOptionalIconsVisible(true)
+        super.onCreateOptionsMenu(menu)
         if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
             menu.findItem(R.id.menu_overview).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         }
@@ -203,21 +199,6 @@ class MainActivity : AppCompatActivity() {
             } else {
                 openDrawer()
             }
-            true
-        }
-
-        R.id.menu_overview -> {
-            startActivity(Intent(this, OverviewActivity::class.java))
-            true
-        }
-
-        R.id.menu_settings -> {
-            startActivity(Intent(this, SettingsActivity::class.java))
-            true
-        }
-
-        R.id.menu_about -> {
-            startActivity(Intent(this, AboutActivity::class.java))
             true
         }
 

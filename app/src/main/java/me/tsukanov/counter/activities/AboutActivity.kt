@@ -1,7 +1,6 @@
 package me.tsukanov.counter.activities
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.MaterialToolbar
 import me.tsukanov.counter.R
@@ -9,7 +8,7 @@ import me.tsukanov.counter.view.AboutFragment
 import me.tsukanov.counter.view.Themes
 
 /** Shows who made the app, its version and its license. */
-class AboutActivity : AppCompatActivity() {
+class AboutActivity : MenuActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         Themes.initCurrentTheme(PreferenceManager.getDefaultSharedPreferences(this))
         super.onCreate(savedInstanceState)
@@ -18,6 +17,7 @@ class AboutActivity : AppCompatActivity() {
 
         val toolbar = findViewById<MaterialToolbar>(R.id.settingsToolbar)
         toolbar.setTitle(R.string.menu_about)
+        setSupportActionBar(toolbar)
         toolbar.setNavigationOnClickListener { finish() }
 
         if (savedInstanceState == null) {

@@ -1,0 +1,1 @@
+* Open the overview, settings and About from the menu on every screen.
