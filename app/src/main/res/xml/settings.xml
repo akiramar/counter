@@ -43,6 +43,12 @@
         android:key="hideLastUpdate"
         android:title="@string/settings_hide_last_update_title" />
     <CheckBoxPreference
+        android:defaultValue="true"
+        android:icon="@drawable/ic_about"
+        android:key="showNotes"
+        android:summary="@string/settings_show_notes_summary"
+        android:title="@string/settings_show_notes_title" />
+    <CheckBoxPreference
         android:defaultValue="false"
         android:icon="@drawable/ic_overview"
         android:key="wholeRatios"

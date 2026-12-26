@@ -10,7 +10,7 @@ import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.repository.Backup
 import me.tsukanov.counter.repository.NewerBackupException
-import org.joda.time.LocalDate
+import org.joda.time.DateTime
 import java.io.IOException
 
 /** Saves everything in the app to a file the user picked, and replaces everything in the app with such a file. */
@@ -108,6 +108,6 @@ class BackupFile(private val activity: Activity) {
 
         const val MIME_TYPE: String = "application/json"
 
-        fun fileName(): String = "counter-backup-${LocalDate.now()}.json"
+        fun fileName(): String = "counter-backup-${DateTime.now().toString("yyyy-MM-dd-HHmmss")}.json"
     }
 }

@@ -49,6 +49,7 @@ class InfoDialog : DialogFragment() {
             }
         val stats = statsOf(listOf(name))
         return listOf(R.string.dialog_edit_name to name, R.string.overview_total to format(stats.total)) +
+            (R.string.counter_step to format(details.step.toLong())) +
             history(details.created, stats) + (R.string.note to details.note.ifEmpty { NOTHING })
     }
 

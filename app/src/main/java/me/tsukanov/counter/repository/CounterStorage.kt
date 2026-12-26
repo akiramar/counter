@@ -24,11 +24,11 @@ interface CounterStorage<T> {
     fun first(): T?
 
     /**
-     * Records a click that adds [delta] (which can be negative) at [at], and returns the counter with its new value. A click that
-     * would take the counter out of the allowed range isn't recorded.
+     * Records a click that adds [delta] (which can be negative) at [at], and returns the counter with its new value. A
+     * click that would take the counter out of the allowed range isn't recorded.
      */
     @Throws(MissingCounterException::class)
-    fun click(counterIdentifier: Any, delta: Int, at: DateTime = DateTime()): T
+    fun click(counterIdentifier: Any, delta: Int, at: DateTime = DateTime(), note: String = ""): T
 
     /**
      * Saves provided counter in storage. If its value differs from the sum of its records, the difference is
@@ -36,19 +36,25 @@ interface CounterStorage<T> {
      */
     fun write(counter: T)
 
-    /** Retrieves the note and the time of creation of a counter. */
+    /** Retrieves the note, the time of creation and the step of a counter. */
     @Throws(MissingCounterException::class)
     fun readDetails(counterIdentifier: Any): CounterDetails
 
-    /** Replaces the note of a counter. An empty one removes it. */
-    fun writeNote(counterIdentifier: Any, note: String)
+    /** Replaces the note and the step of a counter. An empty note removes it, and a step can't be less than 1. */
+    fun writeDetails(counterIdentifier: Any, note: String, step: Int)
+
+    /** Retrieves the names of the counters that are shown together, in the order of the list. */
+    fun readShown(): List<String>
+
+    /** Replaces the choice of counters that are shown together. */
+    fun writeShown(names: Collection<String>)
 
     /** Renames a counter, keeping its records. Returns false if the new name is already taken. */
     fun rename(oldName: String, newName: String): Boolean
 
     /**
-     * Saves a yearly summary. It replaces the counter's previous summary for the same year; one with a value of 0
-     * only removes it.
+     * Saves a yearly summary. It replaces the counter's previous summary for the same year, but keeps its note if
+     * there is no new one. A summary with a value of 0 only removes the previous one.
      */
     @Throws(MissingCounterException::class)
     fun writeSummary(summary: CounterRecord.Summary)
@@ -70,7 +76,13 @@ interface CounterStorage<T> {
 
     fun deleteRecord(id: Long)
 
-    /** Retrieves groups of counters, sorted by name. */
+    /** Puts counters in lists in the order of [names]. Those that are not in it follow by name. */
+    fun writeOrder(names: List<String>)
+
+    /** Puts groups in lists in the order of [ids]. Those that are not in it follow by name. */
+    fun writeGroupOrder(ids: List<Long>)
+
+    /** Retrieves groups of counters, in the order set by the user or by name. */
     fun readGroups(): List<CounterGroup>
 
     /** Saves a new group, or changes the one with the same ID. */

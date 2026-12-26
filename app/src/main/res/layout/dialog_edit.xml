@@ -48,6 +48,26 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
+        android:hint="@string/counter_step">
+
+      <com.google.android.material.textfield.TextInputEditText
+          android:id="@+id/edit_step"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:importantForAutofill="no"
+          android:inputType="number"
+          android:maxLength="8"
+          android:maxLines="1"
+          android:selectAllOnFocus="true"
+          android:text="1"
+          tools:ignore="HardcodedText" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
         android:hint="@string/note_optional">
 
       <com.google.android.material.textfield.TextInputEditText

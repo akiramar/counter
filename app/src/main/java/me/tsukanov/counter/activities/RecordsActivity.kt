@@ -217,6 +217,11 @@ class RecordsActivity : MenuActivity() {
             view.findViewById<TextView>(R.id.recordAdded).text =
                 record.added?.let(::format) ?: getString(R.string.record_added_unknown)
 
+            view.findViewById<TextView>(R.id.recordNote).apply {
+                text = record.note
+                visibility = if (record.note.isEmpty()) View.GONE else View.VISIBLE
+            }
+
             view.findViewById<View>(R.id.recordEdit).setOnClickListener {
                 RecordDialog.newInstance(record.id!!).show(supportFragmentManager, RecordDialog.TAG)
             }

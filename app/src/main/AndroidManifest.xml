@@ -52,6 +52,10 @@
         android:parentActivityName=".activities.OverviewActivity" />
 
     <activity
+        android:name=".activities.OrderActivity"
+        android:label="@string/menu_order" />
+
+    <activity
         android:name=".activities.SettingsActivity"
         android:label="@string/settings_title" />
 

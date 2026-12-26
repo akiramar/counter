@@ -16,6 +16,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.content.edit
@@ -32,7 +33,9 @@ import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import me.tsukanov.counter.view.CounterFragment
 import me.tsukanov.counter.view.CounterImport
 import me.tsukanov.counter.view.CountersListFragment
+import me.tsukanov.counter.view.SeveralCountersFragment
 import me.tsukanov.counter.view.Themes.Companion.initCurrentTheme
+import me.tsukanov.counter.view.dialogs.SelectCountersDialog
 
 class MainActivity : MenuActivity() {
     private var toolbar: MaterialToolbar? = null
@@ -41,6 +44,15 @@ class MainActivity : MenuActivity() {
     private var menuFrame: FrameLayout? = null
     private var selectedCounterName: String? = null
     private var selectedCounterFragment: CounterFragment? = null
+
+    /** Whether to show the selected counters together, if there are enough of them. */
+    private var showsSeveral = true
+    private val backToSeveral =
+        object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                if (isNavigationOpen) closeNavigation() else showSeveral()
+            }
+        }
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         sharedPrefs = PreferenceManager.getDefaultSharedPreferences(this)
@@ -61,6 +73,22 @@ class MainActivity : MenuActivity() {
             importSharedFile(intent)
         }
         selectCounterFromIntent(intent)
+        savedInstanceState?.let { showsSeveral = it.getBoolean(STATE_SHOWS_SEVERAL) }
+
+        onBackPressedDispatcher.addCallback(this, backToSeveral)
+        supportFragmentManager.setFragmentResultListener(SelectCountersDialog.RESULT_SHOW, this) { _, _ ->
+            val selected = CounterApplication.component!!.localStorage()!!.readShown()
+            if (selected.size > 1) {
+                showSeveral()
+            } else {
+                switchCounter(selected.firstOrNull() ?: findActiveCounter()!!.name)
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_SHOWS_SEVERAL, showsSeveral)
     }
 
     /** Imports counters from a CSV file opened with or shared to the app. */
@@ -87,6 +115,7 @@ class MainActivity : MenuActivity() {
     private fun selectCounterFromIntent(intent: Intent) {
         val counterName = intent.getStringExtra(BroadcastHelper.EXTRA_COUNTER_NAME) ?: return
         // onResume opens the active counter
+        showsSeveral = false
         sharedPrefs!!.edit { putString(SharedPrefKeys.ACTIVE_COUNTER.key, counterName) }
     }
 
@@ -108,7 +137,11 @@ class MainActivity : MenuActivity() {
         initCurrentTheme(sharedPrefs!!)
 
         initCountersList()
-        switchCounter(findActiveCounter()!!.name)
+        if (showsSeveral && hasSeveral()) {
+            showSeveral()
+        } else {
+            switchCounter(findActiveCounter()!!.name)
+        }
 
         if (sharedPrefs!!.getBoolean(SharedPrefKeys.KEEP_SCREEN_ON.key, false)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -125,6 +158,8 @@ class MainActivity : MenuActivity() {
 
     private fun switchCounter(counterName: String) {
         this.selectedCounterName = counterName
+        showsSeveral = false
+        backToSeveral.isEnabled = hasSeveral()
 
         val bundle = Bundle()
         bundle.putString(CounterFragment.COUNTER_NAME_ATTRIBUTE, counterName)
@@ -136,11 +171,39 @@ class MainActivity : MenuActivity() {
             .replace(R.id.mainContentFrame, selectedCounterFragment!!)
             .commitAllowingStateLoss()
 
-        toolbar!!.title = counterName
+        toolbar!!.title = titleOf(counterName)
 
         if (isNavigationOpen) {
             closeNavigation()
         }
+    }
+
+    /** Shows the selected counters together. There have to be at least two. */
+    private fun showSeveral() {
+        showsSeveral = true
+        selectedCounterFragment = null
+        // Remembered as the active one when the app is closed
+        selectedCounterName = findActiveCounter()!!.name
+        supportFragmentManager
+            .beginTransaction()
+            .replace(R.id.mainContentFrame, SeveralCountersFragment())
+            .commitAllowingStateLoss()
+
+        toolbar!!.setTitle(R.string.selected_counters)
+        backToSeveral.isEnabled = false
+
+        if (isNavigationOpen) {
+            closeNavigation()
+        }
+    }
+
+    private fun hasSeveral(): Boolean = CounterApplication.component!!.localStorage()!!.readShown().size > 1
+
+    private fun titleOf(counterName: String): String = try {
+        CounterApplication.component!!.localStorage()!!.readDetails(counterName).title(counterName)
+    } catch (e: MissingCounterException) {
+        Log.w(TAG, "The counter was deleted in the meantime", e)
+        counterName
     }
 
     /**
@@ -172,7 +235,8 @@ class MainActivity : MenuActivity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         // Since there's no way to keep track of these events from the fragment side, we have to pass
         // them to it for processing.
-        return super.onKeyDown(keyCode, event) || selectedCounterFragment!!.onKeyDown(keyCode, event)
+        return super.onKeyDown(keyCode, event) ||
+            selectedCounterFragment?.onKeyDown(keyCode, event) == true
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -232,5 +296,6 @@ class MainActivity : MenuActivity() {
 
     companion object {
         private val TAG: String = MainActivity::class.java.simpleName
+        private const val STATE_SHOWS_SEVERAL = "showsSeveral"
     }
 }

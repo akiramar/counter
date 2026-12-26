@@ -4,13 +4,17 @@ Counter+ is a simple tally counter that also remembers when you counted. Keep as
 * See the total, or only this year, this month or today
 * Add any amount, or a negative one to subtract
 * Pick a past date and time for something you forgot
-* Use the volume keys or the home screen widget to count by one
+* Give a counter its own step, such as 5 or 10
+* Use the volume keys or the home screen widget to count by one step
+* Show several counters on one screen
+* Add a note to a record
 
 <b>Look back</b>
 * Totals and monthly averages for every year
 * All records in a table, summed by day, month or year if you like
 * Edit or delete any record
 * Put counters into groups to add them up or compare them
+* Drag counters and groups into your own order
 
 <b>Keep your data</b>
 * Export to CSV, and import counters or yearly totals from CSV

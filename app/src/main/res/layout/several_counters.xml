@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_marginTop="56dp"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical">
+
+  <com.google.android.material.button.MaterialButton
+      android:id="@+id/clickTimeButton"
+      style="@style/Widget.Material3.Button.TextButton.Icon"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="center_horizontal"
+      android:textSize="16sp"
+      app:icon="@drawable/ic_time"
+      tools:text="2026-12-26 15:40" />
+
+  <include
+      layout="@layout/period_toggle"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="16dp"
+      android:layout_marginEnd="16dp" />
+
+  <ScrollView
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_marginTop="4dp"
+      android:layout_weight="1">
+
+    <LinearLayout
+        android:id="@+id/severalRows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="24dp" />
+
+  </ScrollView>
+
+</LinearLayout>

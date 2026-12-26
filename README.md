@@ -4,7 +4,9 @@ A [tally counter](https://en.wikipedia.org/wiki/Tally_counter) for Android that 
 
 <img src="metadata/en-US/images/phoneScreenshots/1.png" width="150" />&nbsp;&nbsp;&nbsp;&nbsp;<img src="metadata/en-US/images/phoneScreenshots/2.png" width="150" />&nbsp;&nbsp;&nbsp;&nbsp;<img src="metadata/en-US/images/phoneScreenshots/3.png" width="150" />&nbsp;&nbsp;&nbsp;&nbsp;<img src="metadata/en-US/images/phoneScreenshots/4.png" width="150" />&nbsp;&nbsp;&nbsp;&nbsp;<img src="metadata/en-US/images/phoneScreenshots/5.png" width="150" />
 
-* Add any amount, now or at a past date and time
+* Add any amount, now or at a past date and time, with a note if you like
+* Several counters on one screen, each with its own step
+* Counters and groups in your own order
 * Yearly totals and monthly averages, for single counters and for groups
 * Records in a table, summed by day, month or year
 * Export to and import from CSV, backup of everything to one file

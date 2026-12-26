@@ -53,6 +53,11 @@
   <string name="settings_hard_title">Fizičke tipke</string>
   <string name="settings_hard_summary">Broji gore i dolje tipkama za glasnoću</string>
   <string name="settings_hide_last_update_title">Sakrij vrijeme zadnje promjene</string>
+  <string name="settings_show_notes_title">Prikaži bilješke brojača</string>
+  <string name="settings_show_notes_summary">Kad je na ekranu više brojača</string>
+  <string name="select_counters">Odaberi brojače</string>
+  <string name="selected_counters">Odabrani brojači</string>
+  <string name="add_to_counter">Dodaj na %s</string>
   <string name="settings_whole_ratios_title">Omjeri u cijelim brojevima</string>
   <string name="settings_whole_ratios_summary">Za grupe s dva brojača, 1:2 umjesto 0,50. Veće grupe uvijek koriste cijele brojeve.</string>
   <string name="settings_other">Ostalo</string>
@@ -100,6 +105,7 @@
   <string name="overview_empty">Stavi brojače koji idu zajedno u skupinu, pa ćeš ih vidjeti po godinama, zbrojiti i usporediti.</string>
   <string name="overview_ungrouped">Izvan skupina: %s</string>
   <string name="counter_info">Podaci o brojaču</string>
+  <string name="counter_step">Korak</string>
   <string name="group_info">Podaci o grupi</string>
   <string name="group_info_named">Podaci o grupi %s</string>
   <string name="note">Bilješka</string>
@@ -185,4 +191,13 @@
   <!-- Other stuff -->
   <string name="default_counter_name">Prvi brojač</string>
 
+
+  <string name="menu_order">Redoslijed</string>
+  <string name="order_hint">Primi = i povuci redak na njegovo mjesto. Novi se dodaju na kraj.</string>
+  <string name="order_empty">Još nema ničega za slaganje.</string>
+  <string name="order_by_name">Složi po abecedi</string>
+  <string name="order_by_name_done">Složeno po abecedi</string>
+  <string name="order_undo">Poništi</string>
+  <string name="order_move_up">Pomakni gore</string>
+  <string name="order_move_down">Pomakni dolje</string>
 </resources>

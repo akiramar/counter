@@ -1,0 +1,6 @@
+* Count with several counters on one screen: choose them with "Select counters".
+* Every counter can have its own step.
+* Records can have notes.
+* Put counters and groups in your own order by dragging them.
+* Names are sorted by the alphabet of your language, with 2 before 19.
+* Backup files have the time in their names.

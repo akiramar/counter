@@ -1,11 +1,17 @@
 package me.tsukanov.counter.domain
 
+import android.app.Application
 import me.tsukanov.counter.domain.RecordOrder.Column
 import org.joda.time.DateTime
 import org.joda.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class) // Names are compared by the alphabet of Android
+@Config(sdk = [34], application = Application::class)
 class RecordOrderTest {
     private fun time(text: String) = DateTime.parse(text)
 

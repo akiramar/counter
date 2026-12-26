@@ -12,7 +12,7 @@
   <item
     android:id="@+id/menu_delete"
     android:icon="?drawableDelete"
-    android:orderInCategory="4"
+    android:orderInCategory="5"
     android:title="@string/menu_delete"
     app:showAsAction="ifRoom" />
 
@@ -26,7 +26,7 @@
   <item
     android:id="@+id/menu_info"
     android:icon="@drawable/ic_about"
-    android:orderInCategory="5"
+    android:orderInCategory="4"
     android:title="@string/counter_info"
     app:showAsAction="never" />
 

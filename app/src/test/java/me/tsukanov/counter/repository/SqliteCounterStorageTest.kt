@@ -235,19 +235,53 @@ class SqliteCounterStorageTest {
     }
 
     @Test
-    fun countersKeepTheirNoteAndTimeOfCreation() {
+    fun shownCountersFollowTheirNames() {
+        listOf("P", "R", "S").forEach { storage.write(IntegerCounter(it)) }
+        assertTrue(storage.readShown().isEmpty())
+
+        storage.writeShown(listOf("S", "P"))
+        assertEquals(listOf("P", "S"), storage.readShown())
+        storage.rename("P", "Q")
+        storage.delete("S")
+        assertEquals(listOf("Q"), storage.readShown())
+
+        storage.writeShown(listOf("R"))
+        assertEquals(listOf("R"), storage.readShown())
+    }
+
+    @Test
+    fun recordsKeepTheirNotes() {
+        storage.write(IntegerCounter("P"))
+        storage.click("P", 14, note = " Row 5 ")
+        storage.click("P", 3)
+        val total = CounterRecord.Summary("P", 70, YearMonth(2023, 6), YearMonth(2023, 12), note = "Estimate")
+        storage.writeSummary(total)
+        storage.writeSummary(total.copy(value = 71, note = ""))
+        assertEquals(listOf("Estimate", "Row 5", ""), storage.readRecords().map { it.note })
+
+        val (summary, row, other) = storage.readRecords()
+        storage.updateRecord((row as CounterRecord.Click).copy(note = ""))
+        storage.updateRecord((other as CounterRecord.Click).copy(note = "Row 6"))
+        storage.updateRecord((summary as CounterRecord.Summary).copy(note = "Exact"))
+        assertEquals(listOf("Exact", "", "Row 6"), storage.readRecords().map { it.note })
+        assertEquals(88, storage.read("P").value)
+    }
+
+    @Test
+    fun countersKeepTheirNoteStepAndTimeOfCreation() {
         storage.write(IntegerCounter("P", 1))
         val created = storage.readDetails("P").created
         assertNotNull(created)
         assertEquals("", storage.readDetails("P").note)
 
-        storage.writeNote("P", " Two\nlines ")
+        assertEquals(1, storage.readDetails("P").step)
+        storage.writeDetails("P", " Two\nlines ", 20)
         storage.write(IntegerCounter("P", 5))
         storage.rename("P", "Q")
-        assertEquals(CounterDetails("Two\nlines", created), storage.readDetails("Q"))
+        assertEquals(CounterDetails("Two\nlines", created, 20), storage.readDetails("Q"))
 
-        storage.writeNote("Q", " ")
-        assertEquals("", storage.readDetails("Q").note)
+        storage.writeDetails("Q", " ", 0)
+        assertEquals(CounterDetails("", created, 1), storage.readDetails("Q"))
         assertThrows(MissingCounterException::class.java) { storage.readDetails("P") }
     }
 
@@ -316,5 +350,51 @@ class SqliteCounterStorageTest {
         assertEquals(2, storage.sum("P", CountPeriod.DAY, day))
         assertEquals(0, storage.sum("P", CountPeriod.DAY, day.plusDays(1)))
         assertEquals(100, storage.sum("P", CountPeriod.YEAR, LocalDate(2024, 5, 1)))
+    }
+
+    @Test
+    @Config(qualifiers = "hr")
+    fun listsAreInTheAlphabetOfTheLanguage() {
+        val names = listOf("1", "2", "19", "auto", "Cesta", "Čaj", "Ćup", "Dan", "test", "Tes 123", "Žaba", "Zima")
+        names.shuffled().forEach { storage.write(IntegerCounter(it)) }
+        names.shuffled().forEach { storage.writeGroup(CounterGroup(null, it, listOf("Žaba", "19", "2"), true, false)) }
+
+        val expected =
+            listOf("1", "2", "19", "auto", "Cesta", "Čaj", "Ćup", "Dan", "Tes 123", "test", "Zima", "Žaba")
+        assertEquals(expected, storage.readAll(false).map { it.name })
+        assertEquals(expected, storage.readGroups().map { it.name })
+        assertEquals(listOf("2", "19", "Žaba"), storage.readGroups().first().counterNames)
+    }
+
+    @Test
+    fun countersKeepTheOrderSetByTheUser() {
+        listOf("A", "B", "C").forEach { storage.write(IntegerCounter(it)) }
+        storage.writeGroup(CounterGroup(null, "G", listOf("A", "C"), true, true))
+        storage.writeShown(listOf("A", "B"))
+
+        storage.writeOrder(listOf("C", "B", "A"))
+        storage.rename("C", "X")
+        storage.writeDetails("B", "note", 5)
+        listOf("E", "D").forEach { storage.write(IntegerCounter(it)) }
+
+        assertEquals(listOf("X", "B", "A", "D", "E"), newStorage().readAll(false).map { it.name })
+        assertEquals(listOf("X", "A"), storage.readGroups().single().counterNames)
+        assertEquals(listOf("B", "A"), storage.readShown())
+
+        storage.writeOrder(emptyList())
+        assertEquals(listOf("A", "B", "D", "E", "X"), storage.readAll(false).map { it.name })
+    }
+
+    @Test
+    fun groupsKeepTheOrderSetByTheUser() {
+        listOf("G", "H", "G").forEach { storage.writeGroup(CounterGroup(null, it, emptyList(), true, false)) }
+        val (first, second, h) = storage.readGroups()
+
+        storage.writeGroupOrder(listOf(second.id!!, h.id!!, first.id!!))
+        storage.writeGroup(h.copy(name = "Z"))
+        storage.writeGroup(CounterGroup(null, "A", emptyList(), true, false))
+
+        assertEquals(listOf(second.id, h.id, first.id), newStorage().readGroups().map { it.id }.take(3))
+        assertEquals("A", storage.readGroups().last().name)
     }
 }

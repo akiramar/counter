@@ -24,7 +24,7 @@ data class RecordOrder(
         return when (column) {
             Column.COUNTER -> newestFirst.sortedWith(
                 directed(
-                    compareBy(String.CASE_INSENSITIVE_ORDER) {
+                    compareBy(NameOrder()) {
                         it.counterName
                     },
                 ),

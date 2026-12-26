@@ -54,6 +54,11 @@
   <string name="settings_hard_title">Use hardware buttons</string>
   <string name="settings_hard_summary">Count up and down with the volume keys</string>
   <string name="settings_hide_last_update_title">Hide the last change timestamp</string>
+  <string name="settings_show_notes_title">Show notes of counters</string>
+  <string name="settings_show_notes_summary">When several counters are on the screen</string>
+  <string name="select_counters">Select counters</string>
+  <string name="selected_counters">Selected counters</string>
+  <string name="add_to_counter">Add to %s</string>
   <string name="settings_whole_ratios_title">Show ratios in whole numbers</string>
   <string name="settings_whole_ratios_summary">For groups of two counters, 1:2 instead of 0.50. Larger groups always use whole numbers.</string>
   <string name="settings_other">Other</string>
@@ -101,6 +106,7 @@
   <string name="overview_empty">Put counters that belong together into a group to see them by year, add them up and compare them.</string>
   <string name="overview_ungrouped">Not in any group: %s</string>
   <string name="counter_info">Counter info</string>
+  <string name="counter_step">Step</string>
   <string name="group_info">Group info</string>
   <string name="group_info_named">Info about group %s</string>
   <string name="note">Note</string>
@@ -187,4 +193,13 @@
   <string name="default_counter_name">First counter</string>
   <string name="unknown_version" translatable="false">Unknown</string>
 
+
+  <string name="menu_order">List order</string>
+  <string name="order_hint">Hold = and drag a row to its place. New ones are added at the end.</string>
+  <string name="order_empty">There is nothing to put in order yet.</string>
+  <string name="order_by_name">Order by name</string>
+  <string name="order_by_name_done">Ordered by name</string>
+  <string name="order_undo">Undo</string>
+  <string name="order_move_up">Move up</string>
+  <string name="order_move_down">Move down</string>
 </resources>

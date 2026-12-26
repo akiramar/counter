@@ -28,59 +28,11 @@
       app:icon="@drawable/ic_time"
       tools:text="2026-12-26 15:40" />
 
-  <com.google.android.material.button.MaterialButtonToggleGroup
-      android:id="@+id/periodToggle"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_below="@+id/clickTimeButton"
-      app:selectionRequired="true"
-      app:singleSelection="true">
-
-    <Button
-        android:id="@+id/periodTotal"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="0dp"
+    <include
+        layout="@layout/period_toggle"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:maxLines="1"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp"
-        android:text="@string/period_total" />
-
-    <Button
-        android:id="@+id/periodYear"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:maxLines="1"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp"
-        android:text="@string/period_year" />
-
-    <Button
-        android:id="@+id/periodMonth"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:maxLines="1"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp"
-        android:text="@string/period_month" />
-
-    <Button
-        android:id="@+id/periodDay"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:maxLines="1"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp"
-        android:text="@string/period_day" />
-
-  </com.google.android.material.button.MaterialButtonToggleGroup>
+        android:layout_below="@+id/clickTimeButton" />
 
     <FrameLayout
         android:id="@+id/counterFrame"
@@ -174,6 +126,19 @@
           tools:ignore="HardcodedText" />
 
     </LinearLayout>
+
+    <EditText
+        android:id="@+id/noteInput"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:hint="@string/note_optional"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences"
+        android:maxLength="200"
+        android:textSize="16sp" />
 
     <Button
         android:id="@+id/addButton"

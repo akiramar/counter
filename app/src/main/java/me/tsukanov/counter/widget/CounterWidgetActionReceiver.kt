@@ -16,7 +16,7 @@ class CounterWidgetActionReceiver : BroadcastReceiver() {
         val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         val counterName = WidgetCounters(context).get(appWidgetId) ?: return
         val storage = CounterApplication.component!!.localStorage()!!
-        val delta =
+        val direction =
             when (intent.action) {
                 ACTION_INCREMENT -> 1
                 ACTION_DECREMENT -> -1
@@ -24,7 +24,7 @@ class CounterWidgetActionReceiver : BroadcastReceiver() {
             }
         try {
             // This notifies the app and redraws the widgets
-            storage.click(counterName, delta)
+            storage.click(counterName, direction * storage.readDetails(counterName).step)
         } catch (e: MissingCounterException) {
             CounterWidget.update(context, AppWidgetManager.getInstance(context), appWidgetId)
         }

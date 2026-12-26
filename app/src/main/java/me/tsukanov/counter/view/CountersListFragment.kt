@@ -18,6 +18,7 @@ import me.tsukanov.counter.R
 import me.tsukanov.counter.infrastructure.Actions
 import me.tsukanov.counter.infrastructure.BroadcastHelper
 import me.tsukanov.counter.view.dialogs.AddDialog
+import me.tsukanov.counter.view.dialogs.SelectCountersDialog
 
 class CountersListFragment : ListFragment() {
     private var listAdapter: CountersListAdapter? = null
@@ -30,6 +31,13 @@ class CountersListFragment : ListFragment() {
 
         val addButton = view.findViewById<LinearLayout>(R.id.add_counter)
         addButton.setOnClickListener { v: View? -> showAddDialog() }
+
+        view.findViewById<View>(R.id.show_selected).setOnClickListener {
+            parentFragmentManager.setFragmentResult(SelectCountersDialog.RESULT_SHOW, Bundle.EMPTY)
+        }
+        view.findViewById<View>(R.id.select_counters).setOnClickListener {
+            SelectCountersDialog().show(parentFragmentManager, SelectCountersDialog.TAG)
+        }
 
         return view
     }
@@ -61,7 +69,10 @@ class CountersListFragment : ListFragment() {
             return
         }
 
-        val counters = CounterApplication.component!!.localStorage()!!.readAll(false)
+        val storage = CounterApplication.component!!.localStorage()!!
+        val counters = storage.readAll(false)
+        view?.findViewById<View>(R.id.show_selected)?.visibility =
+            if (storage.readShown().size > 1) View.VISIBLE else View.GONE
 
         listAdapter = CountersListAdapter(requireActivity())
         for (c in counters) {

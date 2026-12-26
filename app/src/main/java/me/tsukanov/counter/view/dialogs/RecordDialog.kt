@@ -78,6 +78,7 @@ class RecordDialog : DialogFragment() {
         counters.isEnabled = names.size > 1
 
         view.findViewById<EditText>(R.id.record_value).setText(record.value.toString())
+        view.findViewById<EditText>(R.id.record_note).setText(record.note)
 
         val monthLayout = view.findViewById<View>(R.id.record_month_layout)
         if (record is CounterRecord.Summary) {
@@ -110,22 +111,23 @@ class RecordDialog : DialogFragment() {
     /** Returns the record as changed in the dialog, or null after pointing out what is wrong. */
     private fun read(view: View, record: CounterRecord): CounterRecord? {
         val name = view.findViewById<Spinner>(R.id.record_counter).selectedItem as String
+        val note = view.findViewById<EditText>(R.id.record_note).text.toString()
         return when (record) {
             is CounterRecord.Click -> {
                 val value = readValue(view) ?: return null
-                record.copy(counterName = name, value = value, at = pickedTime ?: record.at)
+                record.copy(counterName = name, value = value, at = pickedTime ?: record.at, note = note)
             }
 
             is CounterRecord.Correction -> {
                 val value = readValue(view) ?: return null
-                record.copy(counterName = name, value = value, at = pickedTime ?: record.at)
+                record.copy(counterName = name, value = value, at = pickedTime ?: record.at, note = note)
             }
 
             is CounterRecord.Summary -> {
                 val value = readValue(view) ?: return null
                 val months = 1..record.to.monthOfYear
                 val month = number(view, R.id.record_month_layout, R.id.record_month, months) ?: return null
-                record.copy(value = value, from = record.from.withMonthOfYear(month))
+                record.copy(value = value, from = record.from.withMonthOfYear(month), note = note)
             }
         }
     }

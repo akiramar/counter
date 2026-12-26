@@ -35,13 +35,16 @@ class BackupTest {
         storage.write(IntegerCounter("R", 5))
         storage.write(IntegerCounter("Empty"))
         storage.click("P \"č\", 1", 1, DateTime.parse("2026-03-01T10:00:00.000+01:00"))
-        storage.click("R", -1)
+        storage.click("R", -1, note = "Row \"5\"")
         storage.writeSummary(CounterRecord.Summary("R", 40, YearMonth(2023, 6), YearMonth(2023, 12)))
         storage.writeGroup(
             CounterGroup(null, "Both", listOf("P \"č\", 1", "R"), showSum = false, showRatio = true, note = "Why"),
         )
-        storage.writeNote("R", "Two\nlines \"č\"")
+        storage.writeDetails("R", "Two\nlines \"č\"", 20)
         storage.writeGroup(CounterGroup(null, "One", listOf("R"), showSum = true, showRatio = false))
+        storage.writeShown(listOf("R", "Empty"))
+        storage.writeOrder(listOf("R", "P \"č\", 1"))
+        storage.writeGroupOrder(storage.readGroups().map { it.id!! }.reversed())
         val edit = prefs.edit()
         SharedPrefKeys.entries.forEach { if (it.isText) edit.putString(it.key, "x") else edit.putBoolean(it.key, true) }
         edit.commit()
@@ -50,6 +53,7 @@ class BackupTest {
     private fun everything() = listOf(
         storage.readAll(false).map { Triple(it.name, it.value, it.lastUpdatedDate) },
         storage.readRecords(),
+        storage.readShown(),
         storage.readGroups(),
         storage.readAll(false).map { storage.readDetails(it.name) },
     )
@@ -138,15 +142,17 @@ class BackupTest {
     }
 
     @Test
-    fun backupsFromBeforeNotesCanBeRestored() {
+    fun backupsFromBeforeNotesAndStepsCanBeRestored() {
         val tables = storage.readTables()
-        val old = tables.rows.mapValues { (_, rows) -> rows.map { it - "note" - "created" } }
+        val old = tables.rows.mapValues { (_, rows) -> rows.map { it - "note" - "created" - "step" - "shown" } }
 
         storage.restoreTables(StoredTables(3, old))
 
         assertTrue(storage.readAll(false).all { storage.readDetails(it.name) == CounterDetails("", null) })
         assertTrue(storage.readGroups().all { it.note.isEmpty() && it.created == null })
-        assertEquals(tables.rows.getValue("records"), storage.readTables().rows.getValue("records"))
+        assertTrue(storage.readRecords().all { it.note.isEmpty() })
+        assertTrue(storage.readShown().isEmpty())
+        assertEquals(old.getValue("records"), storage.readTables().rows.getValue("records").map { it - "note" })
     }
 
     @Test

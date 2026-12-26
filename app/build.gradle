@@ -50,9 +50,9 @@ android {
 
         namespace 'me.tsukanov.counter'
         applicationId 'io.github.akiramar.counterplus'
-        versionCode 27
+        versionCode 28
         // Literal, because F-Droid reads it from this file without running Gradle
-        versionName "1.26"
+        versionName "1.27"
         // Written by hand, so that the same source always gives the same APK
         buildConfigField "String", "RELEASE_DATE", "\"2026-12-26\""
 

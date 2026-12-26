@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.button.MaterialButtonToggleGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/periodToggle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:selectionRequired="true"
+    app:singleSelection="true">
+
+  <Button
+      android:id="@+id/periodTotal"
+      style="@style/Widget.Material3.Button.OutlinedButton"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:maxLines="1"
+      android:paddingStart="4dp"
+      android:paddingEnd="4dp"
+      android:text="@string/period_total" />
+
+  <Button
+      android:id="@+id/periodYear"
+      style="@style/Widget.Material3.Button.OutlinedButton"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:maxLines="1"
+      android:paddingStart="4dp"
+      android:paddingEnd="4dp"
+      android:text="@string/period_year" />
+
+  <Button
+      android:id="@+id/periodMonth"
+      style="@style/Widget.Material3.Button.OutlinedButton"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:maxLines="1"
+      android:paddingStart="4dp"
+      android:paddingEnd="4dp"
+      android:text="@string/period_month" />
+
+  <Button
+      android:id="@+id/periodDay"
+      style="@style/Widget.Material3.Button.OutlinedButton"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:maxLines="1"
+      android:paddingStart="4dp"
+      android:paddingEnd="4dp"
+      android:text="@string/period_day" />
+
+</com.google.android.material.button.MaterialButtonToggleGroup>

@@ -83,6 +83,8 @@ class OverviewActivity : MenuActivity() {
         return super.onOptionsItemSelected(item)
     }
 
+    override fun showsGroups(): Boolean = !isByCounter()
+
     private fun isByCounter(): Boolean =
         findViewById<MaterialButtonToggleGroup>(R.id.overviewToggle).checkedButtonId == R.id.overviewByCounter
 

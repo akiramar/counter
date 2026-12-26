@@ -15,6 +15,7 @@ import androidx.fragment.app.DialogFragment
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.activities.MainActivity
+import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.domain.IntegerCounter.Companion.valueCharLimit
 import me.tsukanov.counter.infrastructure.BroadcastHelper
@@ -44,7 +45,11 @@ class EditDialog : DialogFragment() {
         valueInput.filters = valueFilter
 
         val noteInput = dialogView.findViewById<EditText>(R.id.edit_note)
-        noteInput.setText(readNote(oldName!!))
+        val details = readDetails(oldName!!)
+        noteInput.setText(details.note)
+
+        val stepInput = dialogView.findViewById<EditText>(R.id.edit_step)
+        stepInput.setText(details.step.toString())
 
         val dialog: Dialog =
             AlertDialog.Builder(getActivity())
@@ -86,7 +91,11 @@ class EditDialog : DialogFragment() {
                     }
                     WidgetCounters(requireContext()).rename(oldName, newName)
                     storage.write(IntegerCounter(newName, newValue, DateTime()))
-                    storage.writeNote(newName, noteInput.text.toString())
+                    storage.writeDetails(
+                        newName,
+                        noteInput.text.toString(),
+                        stepInput.text.toString().toIntOrNull() ?: 1,
+                    )
 
                     BroadcastHelper(requireContext()).sendSelectCounterBroadcast(newName)
                 }
@@ -102,11 +111,11 @@ class EditDialog : DialogFragment() {
         return dialog
     }
 
-    private fun readNote(counterName: String): String = try {
-        CounterApplication.component!!.localStorage()!!.readDetails(counterName).note
+    private fun readDetails(counterName: String): CounterDetails = try {
+        CounterApplication.component!!.localStorage()!!.readDetails(counterName)
     } catch (e: MissingCounterException) {
         Log.w(TAG, "The counter was deleted in the meantime", e)
-        ""
+        CounterDetails("", null)
     }
 
     companion object {
