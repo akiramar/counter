@@ -4,6 +4,7 @@ import me.tsukanov.counter.domain.CountPeriod
 import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
+import me.tsukanov.counter.domain.Goal
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import org.joda.time.DateTime
 import org.joda.time.LocalDate
@@ -40,8 +41,8 @@ interface CounterStorage<T> {
     @Throws(MissingCounterException::class)
     fun readDetails(counterIdentifier: Any): CounterDetails
 
-    /** Replaces the note and the step of a counter. An empty note removes it, and a step can't be less than 1. */
-    fun writeDetails(counterIdentifier: Any, note: String, step: Int)
+    /** Replaces the note, the step and the goal of a counter. An empty note removes it, and a step can't be below 1. */
+    fun writeDetails(counterIdentifier: Any, note: String, step: Int, goal: Goal?)
 
     /** Retrieves the names of the counters that are shown together, in the order of the list. */
     fun readShown(): List<String>

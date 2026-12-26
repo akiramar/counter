@@ -10,6 +10,7 @@ import me.tsukanov.counter.domain.CountPeriod
 import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
+import me.tsukanov.counter.domain.Goal
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.domain.NameOrder
 import me.tsukanov.counter.infrastructure.Actions
@@ -108,7 +109,7 @@ class SqliteCounterStorage(
 
     @Throws(MissingCounterException::class)
     override fun readDetails(counterIdentifier: Any): CounterDetails = helper.readableDatabase.rawQuery(
-        "SELECT note, created, step FROM counters WHERE name = ?",
+        "SELECT note, created, step, goal, goal_period FROM counters WHERE name = ?",
         arrayOf(counterIdentifier.toString()),
     ).use { cursor ->
         cursor.map {
@@ -117,16 +118,20 @@ class SqliteCounterStorage(
                 it.getString(1)?.let(DateTime::parse),
                 // Empty for counters from before steps
                 it.getInt(2).coerceAtLeast(1),
+                it.getInt(3).takeIf { amount -> amount > 0 }
+                    ?.let { amount -> Goal(amount, CountPeriod.of(it.getString(4))) },
             )
         }
     }.firstOrNull() ?: throw MissingCounterException("Unable find counter: $counterIdentifier")
 
-    override fun writeDetails(counterIdentifier: Any, note: String, step: Int) {
+    override fun writeDetails(counterIdentifier: Any, note: String, step: Int, goal: Goal?) {
         helper.writableDatabase.update(
             "counters",
             ContentValues().apply {
                 put("note", noteOrNull(note))
                 put("step", step.coerceAtLeast(1))
+                put("goal", goal?.amount)
+                put("goal_period", goal?.period?.name)
             },
             "name = ?",
             arrayOf(counterIdentifier.toString()),
@@ -501,6 +506,7 @@ class SqliteCounterStorage(
             addRecordNotes(db)
             addShown(db)
             addPositions(db)
+            addGoals(db)
         }
 
         private fun createGroups(db: SQLiteDatabase) {
@@ -550,6 +556,11 @@ class SqliteCounterStorage(
             }
         }
 
+        private fun addGoals(db: SQLiteDatabase) {
+            db.execSQL("ALTER TABLE counters ADD COLUMN goal INTEGER")
+            db.execSQL("ALTER TABLE counters ADD COLUMN goal_period TEXT")
+        }
+
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
             if (oldVersion < 2) {
                 createGroups(db)
@@ -574,11 +585,14 @@ class SqliteCounterStorage(
             if (oldVersion < 8) {
                 addPositions(db)
             }
+            if (oldVersion < 9) {
+                addGoals(db)
+            }
         }
     }
 
     private companion object {
-        const val SCHEMA = 8
+        const val SCHEMA = 9
         const val KIND_CLICK = "click"
         const val KIND_CORRECTION = "correction"
         const val KIND_SUMMARY = "summary"

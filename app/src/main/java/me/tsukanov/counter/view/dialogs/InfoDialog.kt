@@ -10,6 +10,7 @@ import androidx.fragment.app.DialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
+import me.tsukanov.counter.domain.CountPeriod
 import me.tsukanov.counter.domain.HistoryStats
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import org.joda.time.DateTime
@@ -50,6 +51,11 @@ class InfoDialog : DialogFragment() {
         val stats = statsOf(listOf(name))
         return listOf(R.string.dialog_edit_name to name, R.string.overview_total to format(stats.total)) +
             (R.string.counter_step to format(details.step.toLong())) +
+            listOfNotNull(
+                details.goal?.let {
+                    R.string.goal to "${format(it.amount.toLong())} · ${getString(GOAL_PERIODS.getValue(it.period))}"
+                },
+            ) +
             history(details.created, stats) + (R.string.note to details.note.ifEmpty { NOTHING })
     }
 
@@ -82,6 +88,13 @@ class InfoDialog : DialogFragment() {
         private const val ARGUMENT_COUNTER_NAME = "counterName"
         private const val ARGUMENT_GROUP_ID = "groupId"
         private const val NOTHING = "–"
+        private val GOAL_PERIODS =
+            mapOf(
+                CountPeriod.TOTAL to R.string.period_total,
+                CountPeriod.YEAR to R.string.period_year,
+                CountPeriod.MONTH to R.string.period_month,
+                CountPeriod.DAY to R.string.grouping_day,
+            )
 
         fun forCounter(name: String): InfoDialog = InfoDialog().apply {
             arguments = Bundle().apply { putString(ARGUMENT_COUNTER_NAME, name) }

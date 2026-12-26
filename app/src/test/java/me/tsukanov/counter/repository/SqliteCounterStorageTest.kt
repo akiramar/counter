@@ -6,6 +6,7 @@ import me.tsukanov.counter.domain.CountPeriod
 import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
+import me.tsukanov.counter.domain.Goal
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.infrastructure.Actions
 import me.tsukanov.counter.infrastructure.BroadcastHelper
@@ -275,12 +276,12 @@ class SqliteCounterStorageTest {
         assertEquals("", storage.readDetails("P").note)
 
         assertEquals(1, storage.readDetails("P").step)
-        storage.writeDetails("P", " Two\nlines ", 20)
+        storage.writeDetails("P", " Two\nlines ", 20, null)
         storage.write(IntegerCounter("P", 5))
         storage.rename("P", "Q")
         assertEquals(CounterDetails("Two\nlines", created, 20), storage.readDetails("Q"))
 
-        storage.writeDetails("Q", " ", 0)
+        storage.writeDetails("Q", " ", 0, null)
         assertEquals(CounterDetails("", created, 1), storage.readDetails("Q"))
         assertThrows(MissingCounterException::class.java) { storage.readDetails("P") }
     }
@@ -374,7 +375,7 @@ class SqliteCounterStorageTest {
 
         storage.writeOrder(listOf("C", "B", "A"))
         storage.rename("C", "X")
-        storage.writeDetails("B", "note", 5)
+        storage.writeDetails("B", "note", 5, null)
         listOf("E", "D").forEach { storage.write(IntegerCounter(it)) }
 
         assertEquals(listOf("X", "B", "A", "D", "E"), newStorage().readAll(false).map { it.name })
@@ -396,5 +397,19 @@ class SqliteCounterStorageTest {
 
         assertEquals(listOf(second.id, h.id, first.id), newStorage().readGroups().map { it.id }.take(3))
         assertEquals("A", storage.readGroups().last().name)
+    }
+
+    @Test
+    fun countersKeepTheirGoal() {
+        storage.write(IntegerCounter("P"))
+        assertNull(storage.readDetails("P").goal)
+
+        for (period in CountPeriod.entries) {
+            storage.writeDetails("P", "", 1, Goal(8, period))
+            assertEquals(Goal(8, period), newStorage().readDetails("P").goal)
+        }
+
+        storage.writeDetails("P", "", 1, null)
+        assertNull(storage.readDetails("P").goal)
     }
 }

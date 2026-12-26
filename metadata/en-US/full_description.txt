@@ -7,10 +7,12 @@ Counter+ is a simple tally counter that also remembers when you counted. Keep as
 * Give a counter its own step, such as 5 or 10
 * Use the volume keys or the home screen widget to count by one step
 * Show several counters on one screen
+* Set a goal per day, month, year or in total, and see how far you are
 * Add a note to a record
 
 <b>Look back</b>
 * Totals and monthly averages for every year
+* Charts by hour, day, month or year
 * All records in a table, summed by day, month or year if you like
 * Edit or delete any record
 * Put counters into groups to add them up or compare them

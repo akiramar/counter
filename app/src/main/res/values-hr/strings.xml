@@ -64,7 +64,7 @@
   <string name="settings_version_title">Verzija</string>
   <string name="menu_about">O aplikaciji</string>
   <string name="about_details">Autori, licenca i privatnost</string>
-  <string name="about_text">Brojač koji pamti kada je napravljen svaki klik.\n\nAutor: akiramar. <a href="https://github.com/akiramar/counter/tree/counter-plus">Izvorni kod</a>\n\nOvo je izmijenjena verzija aplikacije Counter, čiji su autori gentlecat i suradnici. Nije službena verzija te aplikacije. <a href="https://github.com/gentlecat/counter">Izvorna aplikacija</a>\n\nObje su dostupne pod licencom Apache 2.0.\n\nAplikacija ne prikuplja nikakve podatke. Tvoji podaci ostaju na ovom uređaju, osim ako ih izvezeš ili ih uređaj sam sigurnosno kopira.</string>
+  <string name="about_text">Brojač koji pamti vrijeme svakog zapisa, s ciljevima, skupinama, grafikonima i zbrojevima po godinama.\n\nAutor: akiramar. <a href="https://github.com/akiramar/counter/tree/counter-plus">Izvorni kod</a>\n\nOvo je izmijenjena verzija aplikacije Counter, čiji su autori gentlecat i suradnici. Nije službena verzija te aplikacije. <a href="https://github.com/gentlecat/counter">Izvorna aplikacija</a>\n\nObje su dostupne pod licencom Apache 2.0.\n\nAplikacija ne prikuplja nikakve podatke. Tvoji podaci ostaju na ovom uređaju, osim ako ih izvezeš ili ih uređaj sam sigurnosno kopira.</string>
   <string name="about_license">Licenca</string>
   <string name="settings_reset_all_title">Resetiraj sve brojače</string>
   <string name="settings_wipe_title">Ukloni sve brojače</string>
@@ -85,7 +85,7 @@
   <string name="settings_tip_original_title">Počasti izvornog autora kavom</string>
   <string name="settings_tip_original_summary">Ide na gentlecat, za aplikaciju Counter na kojoj se temelji ova aplikacija</string>
   <string name="settings_tip_fork_title">Počasti me kavom</string>
-  <string name="settings_tip_fork_summary">Ide na akiramar, za vremena klikova, pregled po godinama, skupine i sigurnosnu kopiju</string>
+  <string name="settings_tip_fork_summary">Ide na akiramar, za datume i bilješke uz zapise, pregled s grafikonima, skupine, ciljeve, više brojača na jednom ekranu i sigurnosnu kopiju</string>
   <string name="settings_wipe_confirmation">Želiš li zaista ukloniti sve brojače? Izbrisat će se i svi zapisi.</string>
   <string name="settings_wipe_confirmation_yes">Ukloni sve</string>
   <string name="settings_reset_all_confirmation">Želiš li zaista resetirati sve brojače?</string>
@@ -200,4 +200,20 @@
   <string name="order_undo">Poništi</string>
   <string name="order_move_up">Pomakni gore</string>
   <string name="order_move_down">Pomakni dolje</string>
+  <string name="chart">Grafikon</string>
+  <string name="chart_named">Grafikon: %s</string>
+  <string name="chart_unit_hour">Sat</string>
+  <string name="chart_previous">Prethodno</string>
+  <string name="chart_next">Sljedeće</string>
+  <string name="chart_hour">%1$02d:00–%1$02d:59</string>
+  <string name="chart_hour_note">Zbraja sve dane po satu u danu, bez ispravaka.</string>
+  <string name="chart_summaries_hidden">Godišnji zbrojevi uneseni bez točnih vremena nisu u ovom grafikonu.</string>
+  <string name="chart_goal">Cilj %s</string>
+  <string name="goal">Cilj</string>
+  <string name="goal_optional">Cilj (nije obavezno)</string>
+  <string name="goal_progress_total">Cilj: %1$s / %2$s</string>
+  <string name="goal_progress_year">Ove godine: %1$s / %2$s</string>
+  <string name="goal_progress_month">Ovaj mjesec: %1$s / %2$s</string>
+  <string name="goal_progress_day">Danas: %1$s / %2$s</string>
+  <string name="chart_hint">Dodirni stupac za njegove brojke</string>
 </resources>

@@ -18,6 +18,7 @@ import android.widget.TextView
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
+import me.tsukanov.counter.domain.Goal
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import me.tsukanov.counter.view.dialogs.DeleteDialog
@@ -43,6 +44,8 @@ class CounterFragment : CountingFragment() {
 
     /** How much one press counts, and the amount that is offered. */
     private var step = 1
+    private var goal: Goal? = null
+    private var goalProgress: GoalProgress? = null
 
     private fun restoreSavedState(savedInstanceState: Bundle?) {
         if (savedInstanceState == null) {
@@ -57,7 +60,9 @@ class CounterFragment : CountingFragment() {
         restoreSavedState(savedInstanceState)
 
         initCounter()
-        step = CounterApplication.component!!.localStorage()!!.readDetails(counter!!.name).step
+        val details = CounterApplication.component!!.localStorage()!!.readDetails(counter!!.name)
+        step = details.step
+        goal = details.goal
 
         setHasOptionsMenu(true)
     }
@@ -93,6 +98,8 @@ class CounterFragment : CountingFragment() {
                 noteInput!!.clearFocus()
                 count(it)
             }
+
+        goalProgress = GoalProgress(view, goal)
 
         setUpTimeAndPeriod(view)
 
@@ -233,6 +240,8 @@ class CounterFragment : CountingFragment() {
         shownDay = today
         counterLabel!!.text =
             CounterApplication.component!!.localStorage()!!.sum(counter!!.name, period, today).toString()
+
+        goalProgress!!.update(counter!!.name, today)
 
         amount!!.update()
 

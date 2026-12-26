@@ -6,8 +6,10 @@ A [tally counter](https://en.wikipedia.org/wiki/Tally_counter) for Android that 
 
 * Add any amount, now or at a past date and time, with a note if you like
 * Several counters on one screen, each with its own step
+* A goal per day, month, year or in total, with its progress
 * Counters and groups in your own order
 * Yearly totals and monthly averages, for single counters and for groups
+* Charts by hour, day, month or year
 * Records in a table, summed by day, month or year
 * Export to and import from CSV, backup of everything to one file
 * Home screen widget
@@ -16,6 +18,16 @@ A [tally counter](https://en.wikipedia.org/wiki/Tally_counter) for Android that 
 ## About this fork
 
 Counter+ is a modified version of [gentlecat/counter](https://github.com/gentlecat/counter) by Roman Tsukanov and is developed separately. It has its own application ID, so it installs next to the original. Please report problems with Counter+ [here](https://github.com/akiramar/counter/issues), not to the original project.
+
+Added to the original:
+
+* The date and time of every record, with amounts, notes, and records that can be edited or deleted
+* Totals for this year, this month and today
+* The overview with yearly totals, monthly averages and charts
+* Groups that add counters up or show their ratio
+* Goals, steps, and several counters on one screen
+* Your own order of counters and groups
+* Backup and restore of everything in one file
 
 The code is available under the [Apache License 2.0](LICENSE.txt), like the original.
 

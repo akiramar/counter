@@ -138,13 +138,14 @@ abstract class CountingFragment : Fragment() {
         }
     }
 
-    private companion object {
-        val TAG: String = CountingFragment::class.java.simpleName
+    companion object {
+        private val TAG: String = CountingFragment::class.java.simpleName
 
-        const val DEFAULT_VIBRATION_DURATION: Long = 30 // Milliseconds
-        const val CLICK_TIME_REFRESH_INTERVAL: Long = 1_000 // Milliseconds
-        const val MAX_SOUND_STREAMS = 4
+        private const val DEFAULT_VIBRATION_DURATION: Long = 30 // Milliseconds
+        private const val CLICK_TIME_REFRESH_INTERVAL: Long = 1_000 // Milliseconds
+        private const val MAX_SOUND_STREAMS = 4
 
+        /** The buttons in the layout period_toggle. */
         val PERIOD_BUTTONS =
             mapOf(
                 CountPeriod.TOTAL to R.id.periodTotal,

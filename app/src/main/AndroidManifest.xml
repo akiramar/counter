@@ -52,6 +52,11 @@
         android:parentActivityName=".activities.OverviewActivity" />
 
     <activity
+        android:name=".activities.ChartActivity"
+        android:label="@string/chart"
+        android:parentActivityName=".activities.OverviewActivity" />
+
+    <activity
         android:name=".activities.OrderActivity"
         android:label="@string/menu_order" />
 

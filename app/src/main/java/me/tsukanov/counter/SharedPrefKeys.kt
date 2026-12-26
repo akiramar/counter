@@ -16,5 +16,6 @@ enum class SharedPrefKeys(
     WHOLE_RATIOS("wholeRatios"),
     SHOW_NOTES("showNotes"),
     COUNT_PERIOD("countPeriod", isText = true),
+    CHART_UNIT("chartUnit", isText = true),
     RECORD_GROUPING("recordGrouping", isText = true),
 }

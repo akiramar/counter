@@ -19,7 +19,7 @@ class CounterWidgetActionReceiverTest {
         val app = RuntimeEnvironment.getApplication()
         val storage = CounterApplication.component!!.localStorage()!!
         storage.write(IntegerCounter("Boxes"))
-        storage.writeDetails("Boxes", "", 20)
+        storage.writeDetails("Boxes", "", 20, null)
         WidgetCounters(app).set(7, "Boxes")
 
         fun press(action: String) = CounterWidgetActionReceiver().onReceive(

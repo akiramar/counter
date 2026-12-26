@@ -38,7 +38,7 @@
         android:id="@+id/counterFrame"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_above="@+id/updateTimestampLabel"
+        android:layout_above="@+id/goalView"
         android:layout_below="@+id/periodToggle"
         android:layout_alignParentStart="true"
         android:layout_alignParentEnd="true">
@@ -57,6 +57,13 @@
           tools:text="42" />
 
     </FrameLayout>
+
+    <include
+        layout="@layout/goal_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_above="@+id/updateTimestampLabel"
+        android:layout_marginBottom="8dp" />
 
     <TextView
         android:id="@+id/updateTimestampLabel"

@@ -3,9 +3,11 @@ package me.tsukanov.counter.repository
 import android.app.Application
 import android.content.Context
 import me.tsukanov.counter.SharedPrefKeys
+import me.tsukanov.counter.domain.CountPeriod
 import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
+import me.tsukanov.counter.domain.Goal
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.infrastructure.BroadcastHelper
 import org.joda.time.DateTime
@@ -40,7 +42,7 @@ class BackupTest {
         storage.writeGroup(
             CounterGroup(null, "Both", listOf("P \"č\", 1", "R"), showSum = false, showRatio = true, note = "Why"),
         )
-        storage.writeDetails("R", "Two\nlines \"č\"", 20)
+        storage.writeDetails("R", "Two\nlines \"č\"", 20, Goal(8, CountPeriod.DAY))
         storage.writeGroup(CounterGroup(null, "One", listOf("R"), showSum = true, showRatio = false))
         storage.writeShown(listOf("R", "Empty"))
         storage.writeOrder(listOf("R", "P \"č\", 1"))
@@ -144,7 +146,14 @@ class BackupTest {
     @Test
     fun backupsFromBeforeNotesAndStepsCanBeRestored() {
         val tables = storage.readTables()
-        val old = tables.rows.mapValues { (_, rows) -> rows.map { it - "note" - "created" - "step" - "shown" } }
+        val old = tables.rows.mapValues { (_, rows) ->
+            rows.map {
+                it - "note" - "created" - "step" - "shown" -
+                    "position" -
+                    "goal" -
+                    "goal_period"
+            }
+        }
 
         storage.restoreTables(StoredTables(3, old))
 

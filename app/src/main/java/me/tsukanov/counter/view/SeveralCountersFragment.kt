@@ -46,6 +46,7 @@ class SeveralCountersFragment : CountingFragment() {
     ) {
         private val total: TextView = view.findViewById(R.id.severalTotal)
         private val amount: AmountInput
+        private val goalProgress: GoalProgress
 
         init {
             val details = storage.readDetails(counter.name)
@@ -60,11 +61,13 @@ class SeveralCountersFragment : CountingFragment() {
             }
             view.findViewById<View>(R.id.addButton).contentDescription =
                 getString(R.string.add_to_counter, counter.name)
+            goalProgress = GoalProgress(view, details.goal)
             amount = AmountInput(view, details.step, { canAdd(counter, it) }, ::add)
         }
 
         fun update() {
             total.text = storage.sum(counter.name, period, shownDay!!).toString()
+            goalProgress.update(counter.name, shownDay!!)
             amount.update()
         }
 

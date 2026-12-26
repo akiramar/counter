@@ -21,6 +21,7 @@ import me.tsukanov.counter.domain.IntegerCounter.Companion.valueCharLimit
 import me.tsukanov.counter.infrastructure.BroadcastHelper
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import me.tsukanov.counter.view.CounterFragment
+import me.tsukanov.counter.view.GoalInput
 import me.tsukanov.counter.widget.WidgetCounters
 import org.joda.time.DateTime
 
@@ -50,6 +51,8 @@ class EditDialog : DialogFragment() {
 
         val stepInput = dialogView.findViewById<EditText>(R.id.edit_step)
         stepInput.setText(details.step.toString())
+
+        val goalInput = GoalInput(dialogView, details.goal)
 
         val dialog: Dialog =
             AlertDialog.Builder(getActivity())
@@ -95,6 +98,7 @@ class EditDialog : DialogFragment() {
                         newName,
                         noteInput.text.toString(),
                         stepInput.text.toString().toIntOrNull() ?: 1,
+                        goalInput.goal,
                     )
 
                     BroadcastHelper(requireContext()).sendSelectCounterBroadcast(newName)

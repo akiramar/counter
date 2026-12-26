@@ -65,7 +65,7 @@
   <string name="settings_version_title">Version</string>
   <string name="menu_about">About</string>
   <string name="about_details">Authors, license and privacy</string>
-  <string name="about_text">A tally counter that remembers when every click was made.\n\nMade by akiramar. <a href="https://github.com/akiramar/counter/tree/counter-plus">Source code</a>\n\nThis is a modified version of Counter by gentlecat and its contributors. It isn\'t an official version of that app. <a href="https://github.com/gentlecat/counter">Original app</a>\n\nBoth are available under the Apache License 2.0.\n\nThe app doesn\'t collect any information. Your data stays on this device, unless you export it or your device backs it up.</string>
+  <string name="about_text">A tally counter that remembers when you counted, with goals, groups, charts and yearly totals.\n\nMade by akiramar. <a href="https://github.com/akiramar/counter/tree/counter-plus">Source code</a>\n\nThis is a modified version of Counter by gentlecat and its contributors. It isn\'t an official version of that app. <a href="https://github.com/gentlecat/counter">Original app</a>\n\nBoth are available under the Apache License 2.0.\n\nThe app doesn\'t collect any information. Your data stays on this device, unless you export it or your device backs it up.</string>
   <string name="about_license">License</string>
   <string name="settings_reset_all_title">Reset all counters</string>
   <string name="settings_wipe_title">Remove all counters</string>
@@ -86,7 +86,7 @@
   <string name="settings_tip_original_title">Buy the original author a coffee</string>
   <string name="settings_tip_original_summary">Goes to gentlecat, who made Counter, the app this one is based on</string>
   <string name="settings_tip_fork_title">Buy me a coffee</string>
-  <string name="settings_tip_fork_summary">Goes to akiramar, who added click times, the yearly overview, groups and backup</string>
+  <string name="settings_tip_fork_summary">Goes to akiramar, who added dates and notes for records, the overview with charts, groups, goals, several counters on one screen and backup</string>
   <string name="settings_wipe_confirmation">Do you really want to remove all counters? All records will be deleted too.</string>
   <string name="settings_wipe_confirmation_yes">Remove all</string>
   <string name="settings_reset_all_confirmation">Do you really want to reset all counters?</string>
@@ -202,4 +202,20 @@
   <string name="order_undo">Undo</string>
   <string name="order_move_up">Move up</string>
   <string name="order_move_down">Move down</string>
+  <string name="chart">Chart</string>
+  <string name="chart_named">Chart: %s</string>
+  <string name="chart_unit_hour">Hour</string>
+  <string name="chart_previous">Previous</string>
+  <string name="chart_next">Next</string>
+  <string name="chart_hour">%1$02d:00–%1$02d:59</string>
+  <string name="chart_hour_note">Adds up all days by the hour of the day, without corrections.</string>
+  <string name="chart_summaries_hidden">Yearly totals entered without exact times are not in this chart.</string>
+  <string name="chart_goal">Goal %s</string>
+  <string name="goal">Goal</string>
+  <string name="goal_optional">Goal (optional)</string>
+  <string name="goal_progress_total">Goal: %1$s / %2$s</string>
+  <string name="goal_progress_year">This year: %1$s / %2$s</string>
+  <string name="goal_progress_month">This month: %1$s / %2$s</string>
+  <string name="goal_progress_day">Today: %1$s / %2$s</string>
+  <string name="chart_hint">Tap a bar for its numbers</string>
 </resources>

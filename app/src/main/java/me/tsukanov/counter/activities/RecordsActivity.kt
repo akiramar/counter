@@ -14,6 +14,7 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
+import me.tsukanov.counter.domain.CountChart
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.RecordGrouping
 import me.tsukanov.counter.domain.RecordGrouping.Row
@@ -36,6 +37,10 @@ class RecordsActivity : MenuActivity() {
     private val toggledGroups = mutableSetOf<String>()
 
     private val year: Int? get() = intent.getIntExtra(EXTRA_YEAR, 0).takeIf { it != 0 }
+    private val hour: Int? get() = intent.getIntExtra(EXTRA_HOUR, -1).takeIf { it >= 0 }
+
+    /** The year, month or day of the shown records in the ISO format, or empty for all of them. */
+    private val period: String get() = intent.getStringExtra(EXTRA_PERIOD) ?: year?.toString().orEmpty()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Themes.initCurrentTheme(PreferenceManager.getDefaultSharedPreferences(this))
@@ -81,12 +86,17 @@ class RecordsActivity : MenuActivity() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         val toggle = findViewById<MaterialButtonToggleGroup>(R.id.recordsGrouping)
         grouping = RecordGrouping.of(prefs.getString(SharedPrefKeys.RECORD_GROUPING.key, null))
-        if (year != null) {
-            // There is only one year to see
-            findViewById<View>(R.id.groupingYear).visibility = View.GONE
-            if (grouping == RecordGrouping.YEAR) {
-                grouping = RecordGrouping.NONE
+        // There is only one year, month or day to see
+        val needless =
+            when (period.length) {
+                0 -> emptySet()
+                4 -> setOf(RecordGrouping.YEAR)
+                7 -> setOf(RecordGrouping.YEAR, RecordGrouping.MONTH)
+                else -> RecordGrouping.entries.toSet()
             }
+        needless.forEach { findViewById<View>(GROUPING_BUTTONS.getValue(it)).visibility = View.GONE }
+        if (grouping in needless) {
+            grouping = RecordGrouping.NONE
         }
         toggle.check(GROUPING_BUTTONS.getValue(grouping))
         toggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
@@ -123,8 +133,10 @@ class RecordsActivity : MenuActivity() {
                 }
                 Triple(group.name, group.counterNames, group.showSum && group.counterNames.size > 1)
             }
-        val yearName = year?.toString() ?: getString(R.string.overview_all_years)
-        supportActionBar!!.title = getString(R.string.records_title, title, yearName)
+        val shownPeriod =
+            hour?.let { getString(R.string.chart_hour, it) }
+                ?: period.ifEmpty { getString(R.string.overview_all_years) }
+        supportActionBar!!.title = getString(R.string.records_title, title, shownPeriod)
 
         for ((column, header) in HEADERS) {
             val arrow = if (order.descending) " ▼" else " ▲"
@@ -133,11 +145,24 @@ class RecordsActivity : MenuActivity() {
         }
 
         val records =
-            storage.readRecords().filter { it.counterName in names && (year == null || it.year == year) }
+            storage.readRecords().filter { it.counterName in names && isShown(it) }
         adapter.counterNames = names
         adapter.showSum = showSum
         adapter.clear()
         adapter.addAll(grouping.rows(records, order, toggledGroups))
+    }
+
+    /** Tells records by the same rules as the chart, so that they add up to its bars. */
+    private fun isShown(record: CounterRecord): Boolean {
+        val (unit, key) =
+            when {
+                hour != null -> CountChart.Unit.HOUR to hour.toString()
+                period.length == 4 -> CountChart.Unit.YEAR to period
+                period.length == 7 -> CountChart.Unit.MONTH to period
+                period.isNotEmpty() -> CountChart.Unit.DAY to period
+                else -> return true
+            }
+        return CountChart.keyOf(record, unit) == key
     }
 
     private inner class RecordsAdapter : ArrayAdapter<Row>(this, 0) {
@@ -246,6 +271,12 @@ class RecordsActivity : MenuActivity() {
 
         /** Records of all years are shown without it. */
         const val EXTRA_YEAR: String = "year"
+
+        /** Shows only records from a month or a day, in the ISO format. */
+        const val EXTRA_PERIOD: String = "period"
+
+        /** Shows only records made at an hour of the day, on any day. */
+        const val EXTRA_HOUR: String = "hour"
 
         private const val STATE_COLUMN = "column"
         private const val STATE_DESCENDING = "descending"

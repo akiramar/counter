@@ -182,6 +182,13 @@ class OverviewActivity : MenuActivity() {
         val view = layoutInflater.inflate(R.layout.overview_group, container, false)
         view.findViewById<TextView>(R.id.groupName).text = title
         view.findViewById<View>(R.id.groupEmpty).visibility = if (overview.rows.isEmpty()) View.VISIBLE else View.GONE
+        view.findViewById<View>(R.id.groupChart).apply {
+            visibility = if (overview.rows.isEmpty()) View.GONE else View.VISIBLE
+            contentDescription = getString(R.string.chart_named, title)
+            setOnClickListener {
+                startActivity(Intent(this@OverviewActivity, ChartActivity::class.java).putExtras(target))
+            }
+        }
         if (overview.rows.isNotEmpty()) {
             val table = view.findViewById<TableLayout>(R.id.groupTable)
             addHeader(table, headers, showSum, showRatio)

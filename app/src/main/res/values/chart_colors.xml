@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Neighbors differ also for the color-blind, so the order matters -->
+  <color name="series_1">#257DE0</color>
+  <color name="series_2">#F47230</color>
+  <color name="series_3">#00B894</color>
+  <color name="series_4">#F2A600</color>
+  <color name="series_5">#EE7FAC</color>
+  <color name="series_6">#008A17</color>
+  <color name="series_7">#6A4CE2</color>
+  <color name="series_8">#EC4647</color>
+</resources>

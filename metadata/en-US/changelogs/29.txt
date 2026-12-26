@@ -1,0 +1,3 @@
+* Charts by hour, day, month or year for every counter and group: open them from the overview, tap a bar for its numbers and open its records.
+* Goals per day, month, year or in total, with the progress on the counter and a line in the chart.
+* Goals are part of the backup.
