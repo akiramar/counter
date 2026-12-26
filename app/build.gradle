@@ -31,6 +31,7 @@ dependencies {
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.mockito:mockito-core:5.25.0'
+    testImplementation 'org.robolectric:robolectric:4.16'
 
     // For some reason without this build fails with duplicate classes exception.
     implementation(platform('org.jetbrains.kotlin:kotlin-bom:2.4.21'))
@@ -48,15 +49,32 @@ android {
         targetSdk = rootProject.ext.targetSdkVersion
 
         namespace 'me.tsukanov.counter'
-        applicationId 'me.tsukanov.counter'
-        versionCode rootProject.ext.appVersion
-        versionName "${rootProject.ext.appVersion}"
+        applicationId 'me.tsukanov.counter.pregled'
+        versionCode 1
+        // The second part is the original version this fork is based on
+        versionName "1.0-${rootProject.ext.appVersion}"
 
         testInstrumentationRunner "android.test.InstrumentationTestRunner"
     }
 
+    // Without the (untracked) release.properties the release APK stays unsigned
+    def releaseProperties = new Properties()
+    def releasePropertiesFile = rootProject.file('release.properties')
+    if (releasePropertiesFile.exists()) {
+        releasePropertiesFile.withInputStream { releaseProperties.load(it) }
+        signingConfigs {
+            release {
+                storeFile = file(releaseProperties['storeFile'])
+                storePassword = releaseProperties['storePassword']
+                keyAlias = releaseProperties['keyAlias']
+                keyPassword = releaseProperties['storePassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName('release')
             debuggable = false
             jniDebuggable = false
             pseudoLocalesEnabled = false

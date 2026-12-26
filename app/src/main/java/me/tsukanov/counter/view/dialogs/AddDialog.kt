@@ -77,7 +77,12 @@ class AddDialog : DialogFragment() {
     }
 
     private fun addCounter(counter: IntegerCounter) {
-        CounterApplication.component!!.localStorage()!!.write(counter)
+        val storage = CounterApplication.component!!.localStorage()!!
+        if (storage.readAll(false).any { it!!.name == counter.name }) {
+            Toast.makeText(requireContext(), R.string.toast_name_taken, Toast.LENGTH_LONG).show()
+            return
+        }
+        storage.write(counter)
         BroadcastHelper(requireContext()).sendSelectCounterBroadcast(counter.name)
     }
 

@@ -75,9 +75,13 @@ class EditDialog : DialogFragment() {
 
                     val storage = CounterApplication.component!!.localStorage()
 
-                    WidgetCounters(requireContext()).rename(oldName!!, newName!!)
-                    storage!!.delete(oldName!!)
-                    storage!!.write(IntegerCounter(newName!!, newValue, DateTime()))
+                    // Overwriting another counter would lose its history
+                    if (!storage!!.rename(oldName!!, newName!!)) {
+                        Toast.makeText(activity, R.string.toast_name_taken, Toast.LENGTH_LONG).show()
+                        return@setPositiveButton
+                    }
+                    WidgetCounters(requireContext()).rename(oldName, newName)
+                    storage.write(IntegerCounter(newName, newValue, DateTime()))
 
                     BroadcastHelper(requireContext()).sendSelectCounterBroadcast(newName)
                 }

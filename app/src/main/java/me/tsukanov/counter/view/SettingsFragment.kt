@@ -30,6 +30,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
         }
 
+    private val recordsFilePicker =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
+            if (uri != null) {
+                RecordsExport(requireActivity()).start(uri)
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -53,6 +60,16 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 onRemoveCountersClickListener
             findPreference<Preference>(KEY_EXPORT_COUNTERS)!!.onPreferenceClickListener =
                 onExportClickListener
+            findPreference<Preference>(KEY_EXPORT_RECORDS)!!.onPreferenceClickListener =
+                Preference.OnPreferenceClickListener { p: Preference? ->
+                    try {
+                        recordsFilePicker.launch(RecordsExport.fileName())
+                    } catch (e: ActivityNotFoundException) {
+                        Log.e(TAG, "No app to save a file with", e)
+                        Toast.makeText(activity, R.string.toast_unable_to_export, Toast.LENGTH_SHORT).show()
+                    }
+                    true
+                }
             findPreference<Preference>(KEY_IMPORT_COUNTERS)!!.onPreferenceClickListener =
                 Preference.OnPreferenceClickListener { p: Preference? ->
                     try {
@@ -208,6 +225,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         const val KEY_RESET_COUNTERS: String = "resetCounters"
         const val KEY_REMOVE_COUNTERS: String = "removeCounters"
         const val KEY_EXPORT_COUNTERS: String = "exportCounters"
+        const val KEY_EXPORT_RECORDS: String = "exportRecords"
         const val KEY_IMPORT_COUNTERS: String = "importCounters"
         const val KEY_HOMEPAGE: String = "homepage"
         const val KEY_TIP: String = "tip"

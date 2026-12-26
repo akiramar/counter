@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:padding="@dimen/dialog_layout_padding">
+
+    <Spinner
+        android:id="@+id/summary_counter"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:contentDescription="@string/summary_counter" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/summary_year_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="@string/summary_year">
+
+      <com.google.android.material.textfield.TextInputEditText
+          android:id="@+id/summary_year"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:importantForAutofill="no"
+          android:inputType="number"
+          android:maxLength="4" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/summary_month_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="@string/summary_month">
+
+      <com.google.android.material.textfield.TextInputEditText
+          android:id="@+id/summary_month"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:importantForAutofill="no"
+          android:inputType="number"
+          android:maxLength="2"
+          android:text="1"
+          tools:ignore="HardcodedText" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/summary_total_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="@string/summary_total"
+        app:helperText="@string/summary_total_help">
+
+      <com.google.android.material.textfield.TextInputEditText
+          android:id="@+id/summary_total"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:importantForAutofill="no"
+          android:inputType="number"
+          android:maxLength="7" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+  </LinearLayout>
+</ScrollView>

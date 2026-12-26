@@ -288,21 +288,27 @@ class CounterFragment : Fragment() {
     }
 
     private fun increment() {
-        counter!!.increment()
+        click(1)
         vibrate(DEFAULT_VIBRATION_DURATION)
         playSound(incrementSound)
 
         updateInterface()
-        saveValue()
     }
 
     private fun decrement() {
-        counter!!.decrement()
+        click(-1)
         vibrate(DEFAULT_VIBRATION_DURATION + 20)
         playSound(decrementSound)
 
         updateInterface()
-        saveValue()
+    }
+
+    private fun click(delta: Int) {
+        try {
+            counter = CounterApplication.component!!.localStorage()!!.click(counter!!.name, delta)
+        } catch (e: MissingCounterException) {
+            Log.e(TAG, "Unable to record a click", e)
+        }
     }
 
     private fun reset() {

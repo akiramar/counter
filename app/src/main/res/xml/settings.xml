@@ -71,6 +71,11 @@
         android:summary="@string/settings_export_summary"
         android:title="@string/settings_export_title" />
     <Preference
+        android:icon="@drawable/ic_time"
+        android:key="exportRecords"
+        android:summary="@string/settings_export_records_summary"
+        android:title="@string/settings_export_records_title" />
+    <Preference
         android:icon="@drawable/ic_import"
         android:key="importCounters"
         android:summary="@string/settings_import_summary"

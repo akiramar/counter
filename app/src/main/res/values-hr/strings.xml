@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- General -->
+  <string name="app_name">Brojač</string>
+  <string name="last_update_timestamp">Zadnja promjena: {timestamp}</string>
+
+  <!-- Menu -->
+  <string name="menu_counters_list">Otvori popis brojača</string>
+  <string name="menu_add">Dodaj brojač</string>
+  <string name="menu_reset">Resetiraj brojač</string>
+  <string name="menu_edit">Uredi brojač</string>
+  <string name="menu_delete">Izbriši brojač</string>
+  <string name="menu_settings">Postavke</string>
+  <string name="menu_overview">Pregled</string>
+
+  <!-- Dialogs -->
+  <string name="dialog_add_title">Novi brojač</string>
+  <string name="dialog_edit_title">Uredi brojač</string>
+  <string name="dialog_delete_title">Želiš li zaista izbrisati ovaj brojač? Izbrisat će se i svi njegovi zapisi.</string>
+  <string name="dialog_reset_title">Želiš li zaista resetirati ovaj brojač? Zapisi ostaju, a ispravak ulazi u tekuću godinu.</string>
+  <string name="dialog_edit_name">Naziv</string>
+  <string name="dialog_edit_value">Vrijednost</string>
+  <string name="dialog_button_save">Spremi</string>
+  <string name="dialog_button_add">Dodaj</string>
+  <string name="dialog_button_apply">Primijeni</string>
+  <string name="dialog_button_reset">Resetiraj</string>
+  <string name="dialog_button_delete">Izbriši</string>
+  <string name="dialog_button_cancel">Odustani</string>
+
+  <!-- Settings -->
+  <string name="settings_title">Postavke</string>
+  <string name="settings_display">Prikaz</string>
+  <string name="settings_theme">Tema</string>
+  <string name="settings_theme_light">Svijetla</string>
+  <string name="settings_theme_dark">Tamna</string>
+  <string name="settings_theme_auto_battery">Prema štednji baterije</string>
+  <string name="settings_theme_system">Kao u sustavu</string>
+  <string name="settings_keep_on_title">Ne gasi zaslon</string>
+  <string name="settings_keep_on_summary">Zaslon ostaje uključen dok je aplikacija otvorena</string>
+  <string name="settings_controls">Upravljanje</string>
+  <string name="settings_hide_controls_title">Sakrij gumbe</string>
+  <string name="settings_hide_controls_summary">Broji tipkama za glasnoću ili dodirom i povlačenjem broja</string>
+  <string name="settings_sounds_title">Zvukovi</string>
+  <string name="settings_sounds_summary">Zvuk pri promjeni vrijednosti</string>
+  <string name="settings_vibration_title">Vibracija</string>
+  <string name="settings_vibration_summary">Vibriraj pri promjeni vrijednosti</string>
+  <string name="settings_hard_title">Fizičke tipke</string>
+  <string name="settings_hard_summary">Broji gore i dolje tipkama za glasnoću</string>
+  <string name="settings_label_increment_title">Dodir i povlačenje broja</string>
+  <string name="settings_label_increment_summary">Dodir ili povlačenje gore dodaje, povlačenje dolje oduzima, a dugi pritisak resetira</string>
+  <string name="settings_hide_last_update_title">Sakrij vrijeme zadnje promjene</string>
+  <string name="settings_other">Ostalo</string>
+  <string name="settings_version_title">Verzija</string>
+  <string name="settings_reset_all_title">Resetiraj sve brojače</string>
+  <string name="settings_wipe_title">Ukloni sve brojače</string>
+  <string name="settings_export_title">Izvoz brojača</string>
+  <string name="settings_export_summary">Izvezi trenutačne vrijednosti u CSV formatu</string>
+  <string name="settings_export_records_title">Izvoz klikova</string>
+  <string name="settings_export_records_summary">Spremi CSV datoteku s jednim retkom po kliku</string>
+  <string name="settings_import_title">Uvoz brojača</string>
+  <string name="settings_import_summary">Dodaj brojače iz izvezene CSV datoteke</string>
+  <string name="settings_tip_title">Počasti autora kavom</string>
+  <string name="settings_tip_summary">Podrži autora izvorne aplikacije</string>
+  <string name="settings_homepage_title">Web-stranica</string>
+  <string name="settings_homepage_summary">O izvornoj aplikaciji i njezin kod</string>
+  <string name="settings_wipe_confirmation">Želiš li zaista ukloniti sve brojače? Izbrisat će se i svi zapisi.</string>
+  <string name="settings_wipe_confirmation_yes">Ukloni sve</string>
+  <string name="settings_reset_all_confirmation">Želiš li zaista resetirati sve brojače?</string>
+  <string name="settings_reset_all_confirmation_yes">Resetiraj sve</string>
+
+  <!-- Overview -->
+  <string name="overview_title">Pregled</string>
+  <string name="overview_year">Godina</string>
+  <string name="overview_total">Ukupno</string>
+  <string name="overview_monthly">Mjesečno</string>
+  <string name="overview_ratio">Omjer</string>
+  <string name="overview_legend">* Sadrži godišnji zbroj unesen bez detaljnih vremena.</string>
+  <string name="overview_empty">Još ništa nije zabilježeno. Dodirni + za unos zbrojeva iz ranijih godina.</string>
+  <string name="summary_title">Unos godišnjeg zbroja</string>
+  <string name="summary_counter">Brojač</string>
+  <string name="summary_year">Godina</string>
+  <string name="summary_month">Brojano od mjeseca (1–12)</string>
+  <string name="summary_total">Ukupno</string>
+  <string name="summary_total_help">Bez klikova već zabilježenih u ovoj aplikaciji. Zamjenjuje raniji unos za istu godinu; 0 ga briše.</string>
+  <string name="summary_range">Unesi broj od %1$d do %2$d</string>
+
+  <!-- Import -->
+  <plurals name="import_clash_message">
+    <item quantity="one">%d brojač iz datoteke već postoji. Zamijeniti ga vrijednošću iz datoteke?</item>
+    <item quantity="few">%d brojača iz datoteke već postoje. Zamijeniti ih vrijednostima iz datoteke?</item>
+    <item quantity="other">%d brojača iz datoteke već postoji. Zamijeniti ih vrijednostima iz datoteke?</item>
+  </plurals>
+  <string name="import_clash_replace">Zamijeni</string>
+  <string name="import_clash_keep">Zadrži trenutačne</string>
+  <string name="import_summary_title">Uvoz je završen</string>
+  <string name="import_summary_added">Dodano: %d</string>
+  <string name="import_summary_replaced">Zamijenjeno: %d</string>
+  <string name="import_summary_kept">Zadržano: %d</string>
+  <string name="import_summary_invalid">Nečitljivih redaka: %d</string>
+  <string name="import_nothing_found">U datoteci nema brojača.</string>
+
+  <!-- Home screen widget -->
+  <string name="widget_description">Broji s početnog zaslona</string>
+  <string name="widget_configure_title">Odaberi brojač</string>
+  <string name="widget_counter_removed">Brojač je uklonjen. Dodirni za odabir drugog.</string>
+  <string name="widget_increment">Povećaj</string>
+  <string name="widget_decrement">Smanji</string>
+  <string name="widget_preview_name">Krugovi</string>
+
+  <!-- Toasts -->
+  <string name="toast_wipe_success">Svi brojači su izbrisani.</string>
+  <string name="toast_reset_all_success">Svi brojači su resetirani.</string>
+  <string name="toast_delete_success">Brojač \"{name}\" je izbrisan.</string>
+  <string name="toast_name_taken">Brojač s tim nazivom već postoji.</string>
+  <string name="toast_records_exported">Izvezeno zapisa: %d</string>
+  <string name="toast_unable_to_modify">Brojač nije moguće promijeniti.</string>
+  <string name="toast_unable_to_export">Izvoz nije uspio.</string>
+  <string name="toast_unable_to_import">Čitanje datoteke nije uspjelo.</string>
+  <string name="toast_tutorial">Dodirni ili povuci broj za brojanje.</string>
+
+  <!-- Other stuff -->
+  <string name="default_counter_name">Prvi brojač</string>
+
+</resources>

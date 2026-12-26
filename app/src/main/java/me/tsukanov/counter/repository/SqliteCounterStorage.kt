@@ -1,0 +1,242 @@
+package me.tsukanov.counter.repository
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
+import me.tsukanov.counter.domain.CounterRecord
+import me.tsukanov.counter.domain.IntegerCounter
+import me.tsukanov.counter.infrastructure.Actions
+import me.tsukanov.counter.infrastructure.BroadcastHelper
+import me.tsukanov.counter.repository.exceptions.MissingCounterException
+import org.joda.time.DateTime
+import org.joda.time.YearMonth
+
+/** Counter storage that keeps every click as a row in a database. Counter values are sums of those rows. */
+class SqliteCounterStorage(
+    context: Context,
+    private val broadcastHelper: BroadcastHelper,
+    private val defaultCounterName: String,
+) : CounterStorage<IntegerCounter> {
+    private val helper = Helper(context)
+
+    override fun readAll(addDefault: Boolean): List<IntegerCounter> {
+        val counters = query("", emptyArray())
+        if (counters.isEmpty() && addDefault) {
+            val defaultCounter = IntegerCounter(defaultCounterName)
+            write(defaultCounter)
+            return listOf(defaultCounter)
+        }
+        return counters.sortedBy { it.name }
+    }
+
+    @Throws(MissingCounterException::class)
+    override fun read(counterIdentifier: Any): IntegerCounter {
+        val name = counterIdentifier.toString()
+        return find(name) ?: throw MissingCounterException(String.format("Unable find counter: %s", name))
+    }
+
+    override fun first(): IntegerCounter = readAll(true)[0]
+
+    @Throws(MissingCounterException::class)
+    override fun click(counterIdentifier: Any, delta: Int): IntegerCounter {
+        require(delta == 1 || delta == -1) { "A click is +1 or -1, not $delta" }
+        val name = counterIdentifier.toString()
+        helper.writableDatabase.transaction {
+            val value = read(name).value + delta
+            if (value in IntegerCounter.MIN_VALUE..IntegerCounter.MAX_VALUE) {
+                insertTimed(this, idOf(this, name)!!, KIND_CLICK, delta, DateTime())
+            }
+        }
+        broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
+        return read(name)
+    }
+
+    override fun write(counter: IntegerCounter) {
+        helper.writableDatabase.transaction {
+            val existing = find(counter.name)
+            val id =
+                idOf(this, counter.name)
+                    ?: insertOrThrow("counters", null, ContentValues().apply { put("name", counter.name) })
+            val difference = counter.value - (existing?.value ?: 0)
+            if (difference != 0) {
+                // Only a new counter can have been changed in the past, when it comes from a file
+                val at = if (existing == null) counter.lastUpdatedDate ?: DateTime() else DateTime()
+                insertTimed(this, id, KIND_CORRECTION, difference, at)
+            }
+        }
+        broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
+    }
+
+    override fun rename(oldName: String, newName: String): Boolean {
+        if (oldName == newName) {
+            return true
+        }
+        if (find(newName) != null) {
+            return false
+        }
+        helper.writableDatabase.update(
+            "counters",
+            ContentValues().apply { put("name", newName) },
+            "name = ?",
+            arrayOf(oldName),
+        )
+        broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
+        return true
+    }
+
+    @Throws(MissingCounterException::class)
+    override fun writeSummary(summary: CounterRecord.Summary) {
+        helper.writableDatabase.transaction {
+            read(summary.counterName)
+            val id = idOf(this, summary.counterName)!!
+            delete(
+                "records",
+                "counter_id = ? AND kind = ? AND substr(period_from, 1, 4) = ?",
+                arrayOf(id.toString(), KIND_SUMMARY, summary.from.toString("yyyy")),
+            )
+            if (summary.value != 0) {
+                insertOrThrow(
+                    "records",
+                    null,
+                    ContentValues().apply {
+                        put("counter_id", id)
+                        put("kind", KIND_SUMMARY)
+                        put("value", summary.value)
+                        put("period_from", summary.from.toString())
+                        put("period_to", summary.to.toString())
+                    },
+                )
+            }
+        }
+        broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
+    }
+
+    override fun readRecords(): List<CounterRecord> = helper.readableDatabase.rawQuery(
+        """
+        SELECT c.name, r.kind, r.value, r.at, r.period_from, r.period_to
+        FROM records r JOIN counters c ON c.id = r.counter_id
+        ORDER BY substr(coalesce(r.at, r.period_from), 1, 7), r.at IS NOT NULL, r.id
+        """,
+        null,
+    ).use { cursor -> cursor.map(::toRecord) }
+
+    override fun delete(counterIdentifier: Any) {
+        helper.writableDatabase.delete("counters", "name = ?", arrayOf(counterIdentifier.toString()))
+        broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
+    }
+
+    override fun wipe() {
+        helper.writableDatabase.delete("counters", null, null)
+        broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
+    }
+
+    override fun toCsv(): String = CounterCsv.write(readAll(false))
+
+    private fun find(name: String): IntegerCounter? = query("WHERE c.name = ?", arrayOf(name)).firstOrNull()
+
+    private fun query(where: String, args: Array<String>): List<IntegerCounter> = helper.readableDatabase.rawQuery(
+        """
+        SELECT c.name, (SELECT coalesce(sum(value), 0) FROM records WHERE counter_id = c.id),
+          (SELECT at FROM records WHERE counter_id = c.id AND at IS NOT NULL ORDER BY id DESC LIMIT 1)
+        FROM counters c $where
+        """,
+        args,
+    ).use { cursor ->
+        cursor.map {
+            // Summaries can add up to more than a counter can show
+            val value =
+                it.getLong(1).coerceIn(IntegerCounter.MIN_VALUE.toLong(), IntegerCounter.MAX_VALUE.toLong())
+            IntegerCounter(it.getString(0), value.toInt(), it.getString(2)?.let(DateTime::parse))
+        }
+    }
+
+    private fun idOf(db: SQLiteDatabase, name: String): Long? =
+        db.rawQuery("SELECT id FROM counters WHERE name = ?", arrayOf(name)).use { cursor ->
+            cursor.map { it.getLong(0) }.firstOrNull()
+        }
+
+    private fun insertTimed(
+        db: SQLiteDatabase,
+        counterId: Long,
+        kind: String,
+        value: Int,
+        at: DateTime,
+    ) {
+        db.insertOrThrow(
+            "records",
+            null,
+            ContentValues().apply {
+                put("counter_id", counterId)
+                put("kind", kind)
+                put("value", value)
+                // With the UTC offset, so that a click keeps its local date after travelling
+                put("at", at.toString())
+            },
+        )
+    }
+
+    private fun toRecord(cursor: Cursor): CounterRecord {
+        val name = cursor.getString(0)
+        val value = cursor.getInt(2)
+        return when (val kind = cursor.getString(1)) {
+            KIND_CLICK -> CounterRecord.Click(name, value, DateTime.parse(cursor.getString(3)))
+
+            KIND_CORRECTION -> CounterRecord.Correction(name, value, DateTime.parse(cursor.getString(3)))
+
+            KIND_SUMMARY ->
+                CounterRecord.Summary(
+                    name,
+                    value,
+                    YearMonth.parse(cursor.getString(4)),
+                    YearMonth.parse(cursor.getString(5)),
+                )
+
+            else -> error("Unknown kind of record: $kind")
+        }
+    }
+
+    private fun <R> Cursor.map(transform: (Cursor) -> R): List<R> {
+        val result = ArrayList<R>(count)
+        while (moveToNext()) {
+            result.add(transform(this))
+        }
+        return result
+    }
+
+    private class Helper(context: Context) : SQLiteOpenHelper(context, "records.db", null, 1) {
+        override fun onConfigure(db: SQLiteDatabase) {
+            db.setForeignKeyConstraintsEnabled(true)
+        }
+
+        override fun onCreate(db: SQLiteDatabase) {
+            db.execSQL("CREATE TABLE counters (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE)")
+            db.execSQL(
+                """
+                CREATE TABLE records (
+                  id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  counter_id INTEGER NOT NULL REFERENCES counters (id) ON DELETE CASCADE,
+                  kind TEXT NOT NULL,
+                  value INTEGER NOT NULL,
+                  at TEXT,
+                  period_from TEXT,
+                  period_to TEXT
+                )
+                """,
+            )
+            db.execSQL("CREATE INDEX records_by_counter ON records (counter_id)")
+        }
+
+        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+            // There is only one version so far
+        }
+    }
+
+    private companion object {
+        const val KIND_CLICK = "click"
+        const val KIND_CORRECTION = "correction"
+        const val KIND_SUMMARY = "summary"
+    }
+}

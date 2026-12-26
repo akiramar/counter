@@ -8,7 +8,7 @@
       android:name=".CounterApplication"
       android:allowBackup="true"
       android:icon="@mipmap/ic_launcher"
-      android:label="@string/app_name"
+      android:label="@string/launcher_name"
       android:supportsRtl="true"
       android:theme="@style/AppTheme">
 
@@ -37,13 +37,17 @@
     </activity>
 
     <activity
+        android:name=".activities.OverviewActivity"
+        android:label="@string/overview_title" />
+
+    <activity
         android:name=".activities.SettingsActivity"
         android:label="@string/settings_title" />
 
     <receiver
         android:name=".widget.CounterWidget"
         android:exported="true"
-        android:label="@string/app_name">
+        android:label="@string/launcher_name">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
       </intent-filter>

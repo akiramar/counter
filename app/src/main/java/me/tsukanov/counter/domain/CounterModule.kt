@@ -6,7 +6,7 @@ import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.infrastructure.BroadcastHelper
 import me.tsukanov.counter.repository.CounterStorage
-import me.tsukanov.counter.repository.SharedPrefsCounterStorage
+import me.tsukanov.counter.repository.SqliteCounterStorage
 import javax.inject.Singleton
 
 @Module
@@ -17,7 +17,7 @@ class CounterModule(private val app: CounterApplication) {
 
     @Provides
     @Singleton
-    fun provideCounterStorage(app: CounterApplication): CounterStorage<IntegerCounter> = SharedPrefsCounterStorage(
+    fun provideCounterStorage(app: CounterApplication): CounterStorage<IntegerCounter> = SqliteCounterStorage(
         app,
         BroadcastHelper(app),
         app.resources.getText(R.string.default_counter_name) as String,

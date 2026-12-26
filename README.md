@@ -1,3 +1,7 @@
+# Brojač (a personal fork of Counter)
+
+This is a modified version of [gentlecat/counter](https://github.com/gentlecat/counter) (Apache License 2.0). Every click is stored with its date and time, an overview shows totals, monthly averages and ratios by year, and the whole history can be exported to CSV. It installs next to the original. The rest of this file is from the original.
+
 # Counter
 
 Simple [tally counter](https://en.wikipedia.org/wiki/Tally_counter) for Android. Keep as many counters as you need, each with its own name and value. Count with the on-screen buttons, by tapping or swiping the number, with the volume keys, or from a home screen widget. Counters can be exported to and imported from CSV.

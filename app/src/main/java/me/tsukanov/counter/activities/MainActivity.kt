@@ -199,6 +199,11 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
+        R.id.menu_overview -> {
+            startActivity(Intent(this, OverviewActivity::class.java))
+            true
+        }
+
         R.id.menu_settings -> {
             startActivity(Intent(this, SettingsActivity::class.java))
             true
