@@ -27,7 +27,7 @@ class RecordDialog : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val id = requireArguments().getLong(ARGUMENT_ID)
-        val record = storage.readRecords().find { it.id == id }
+        val record = storage.readRecord(id)
         val builder = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.record_edit)
         if (record == null) {
             // Deleted elsewhere in the meantime

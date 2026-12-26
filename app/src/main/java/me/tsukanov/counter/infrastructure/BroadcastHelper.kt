@@ -7,8 +7,9 @@ import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.widget.CounterWidget
 
 class BroadcastHelper(private val context: Context) {
+    /** Only this app gets the broadcast, because it can have the name of a counter. */
     private fun sendBroadcast(intent: Intent) {
-        context.sendBroadcast(intent)
+        context.sendBroadcast(intent.setPackage(context.packageName))
     }
 
     fun sendBroadcast(action: Actions) {

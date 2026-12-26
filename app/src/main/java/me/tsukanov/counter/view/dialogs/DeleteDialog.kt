@@ -10,8 +10,6 @@ import androidx.fragment.app.DialogFragment
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.infrastructure.BroadcastHelper
-import org.apache.commons.text.StringSubstitutor
-import java.util.Map
 
 class DeleteDialog : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -30,12 +28,7 @@ class DeleteDialog : DialogFragment() {
 
                     Toast.makeText(
                         context,
-                        StringSubstitutor.replace(
-                            resources.getText(R.string.toast_delete_success),
-                            Map.of("name", name),
-                            "{",
-                            "}",
-                        ),
+                        getString(R.string.toast_delete_success).replace("{name}", name!!),
                         Toast.LENGTH_SHORT,
                     )
                         .show()

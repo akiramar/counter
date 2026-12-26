@@ -70,8 +70,7 @@ class InfoDialog : DialogFragment() {
         ) + history(group.created, stats) + (R.string.note to group.note.ifEmpty { NOTHING })
     }
 
-    private fun statsOf(names: List<String>): HistoryStats =
-        HistoryStats.of(storage.readRecords().filter { it.counterName in names })
+    private fun statsOf(names: List<String>): HistoryStats = HistoryStats.of(storage.readRecords(names))
 
     private fun history(created: DateTime?, stats: HistoryStats): List<Pair<Int, String>> = listOf(
         R.string.info_created to

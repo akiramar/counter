@@ -1,0 +1,3 @@
+* Other apps can no longer crash Counter+ with an incomplete message, or see which counter you select.
+* Fixed memory use that grew every time you returned to the app.
+* Charts, records and info load only the records they need.

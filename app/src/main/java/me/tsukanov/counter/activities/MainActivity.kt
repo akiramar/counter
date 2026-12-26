@@ -44,6 +44,7 @@ class MainActivity : MenuActivity() {
     private var menuFrame: FrameLayout? = null
     private var selectedCounterName: String? = null
     private var selectedCounterFragment: CounterFragment? = null
+    private val counterChangeReceiver = CounterChangeReceiver()
 
     /** Whether to show the selected counters together, if there are enough of them. */
     private var showsSeveral = true
@@ -56,7 +57,7 @@ class MainActivity : MenuActivity() {
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         sharedPrefs = PreferenceManager.getDefaultSharedPreferences(this)
-        registerIntentReceivers(applicationContext)
+        registerIntentReceivers()
 
         super.onCreate(savedInstanceState)
 
@@ -84,6 +85,11 @@ class MainActivity : MenuActivity() {
                 switchCounter(selected.firstOrNull() ?: findActiveCounter()!!.name)
             }
         }
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(counterChangeReceiver)
+        super.onDestroy()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -119,15 +125,15 @@ class MainActivity : MenuActivity() {
         sharedPrefs!!.edit { putString(SharedPrefKeys.ACTIVE_COUNTER.key, counterName) }
     }
 
-    private fun registerIntentReceivers(context: Context) {
+    private fun registerIntentReceivers() {
         val counterSelectionFilter =
             IntentFilter(Actions.SELECT_COUNTER.actionName)
         counterSelectionFilter.addCategory(Intent.CATEGORY_DEFAULT)
         ContextCompat.registerReceiver(
-            context,
-            CounterChangeReceiver(),
+            this,
+            counterChangeReceiver,
             counterSelectionFilter,
-            ContextCompat.RECEIVER_EXPORTED,
+            ContextCompat.RECEIVER_NOT_EXPORTED,
         )
     }
 
@@ -282,7 +288,7 @@ class MainActivity : MenuActivity() {
 
     private inner class CounterChangeReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            val counterName = intent.getStringExtra(BroadcastHelper.EXTRA_COUNTER_NAME)
+            val counterName = intent.getStringExtra(BroadcastHelper.EXTRA_COUNTER_NAME) ?: return
             Log.d(
                 TAG,
                 String.format(
@@ -290,7 +296,7 @@ class MainActivity : MenuActivity() {
                     counterName,
                 ),
             )
-            switchCounter(counterName!!)
+            switchCounter(counterName)
         }
     }
 

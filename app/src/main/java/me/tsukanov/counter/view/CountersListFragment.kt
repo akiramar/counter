@@ -22,6 +22,7 @@ import me.tsukanov.counter.view.dialogs.SelectCountersDialog
 
 class CountersListFragment : ListFragment() {
     private var listAdapter: CountersListAdapter? = null
+    private val updateReceiver = UpdateReceiver()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         super.onCreate(savedInstanceState)
@@ -52,11 +53,16 @@ class CountersListFragment : ListFragment() {
         counterSetChangeFilter.addCategory(Intent.CATEGORY_DEFAULT)
 
         ContextCompat.registerReceiver(
-            requireActivity().application,
-            UpdateReceiver(),
+            requireActivity(),
+            updateReceiver,
             counterSetChangeFilter,
-            ContextCompat.RECEIVER_EXPORTED,
+            ContextCompat.RECEIVER_NOT_EXPORTED,
         )
+    }
+
+    override fun onDestroyView() {
+        requireActivity().unregisterReceiver(updateReceiver)
+        super.onDestroyView()
     }
 
     override fun onListItemClick(lv: ListView, v: View, position: Int, id: Long) {

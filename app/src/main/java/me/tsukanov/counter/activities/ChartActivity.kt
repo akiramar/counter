@@ -98,7 +98,7 @@ class ChartActivity : MenuActivity() {
             finish()
             return
         }
-        records = storage.readRecords().filter { it.counterName in names }
+        records = storage.readRecords(names)
         range = CountChart.range(records, LocalDate())
         showCharts()
     }

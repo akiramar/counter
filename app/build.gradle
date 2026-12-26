@@ -15,11 +15,9 @@ dependencies {
     implementation 'androidx.preference:preference-ktx:1.2.1'
     implementation 'com.google.android.material:material:1.14.0'
 
-    implementation 'com.google.guava:guava:33.7.2-jre'
     implementation 'javax.inject:javax.inject:1'
     implementation 'joda-time:joda-time:2.15.2'
     implementation 'org.apache.commons:commons-csv:1.14.1'
-    implementation 'org.apache.commons:commons-text:1.15.0'
 
     compileOnly 'javax.annotation:jsr250-api:1.0'
 
@@ -50,11 +48,11 @@ android {
 
         namespace 'me.tsukanov.counter'
         applicationId 'io.github.akiramar.counterplus'
-        versionCode 29
+        versionCode 30
         // Literal, because F-Droid reads it from this file without running Gradle
-        versionName "1.28"
+        versionName "1.29"
         // Written by hand, so that the same source always gives the same APK
-        buildConfigField "String", "RELEASE_DATE", "\"2026-12-26\""
+        buildConfigField "String", "RELEASE_DATE", "\"2026-12-27\""
 
         testInstrumentationRunner "android.test.InstrumentationTestRunner"
     }

@@ -69,6 +69,12 @@ interface CounterStorage<T> {
     /** Retrieves records of all counters, from the oldest. */
     fun readRecords(): List<CounterRecord>
 
+    /** Retrieves records of the named counters, from the oldest. */
+    fun readRecords(counterNames: Collection<String>): List<CounterRecord>
+
+    /** Retrieves the record with the given ID, or null if it was deleted. */
+    fun readRecord(id: Long): CounterRecord?
+
     /**
      * Changes the stored record with the same ID. Its kind and the time it was added stay the same, and so do the
      * counter and the year of a yearly summary.

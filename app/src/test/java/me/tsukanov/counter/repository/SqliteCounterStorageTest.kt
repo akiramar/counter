@@ -62,6 +62,22 @@ class SqliteCounterStorageTest {
     }
 
     @Test
+    fun recordsCanBeReadForSomeCountersOrAlone() {
+        listOf("P", "R", "S").forEach { storage.write(IntegerCounter(it)) }
+        storage.click("P", 1)
+        storage.click("R", 2)
+        storage.click("S", 3)
+        storage.click("P", 4)
+
+        assertEquals(listOf(1, 3, 4), storage.readRecords(listOf("S", "P")).map { it.value })
+        assertTrue(storage.readRecords(emptyList()).isEmpty())
+        val last = storage.readRecords().last()
+        assertEquals(last, storage.readRecord(last.id!!))
+        storage.deleteRecord(last.id!!)
+        assertNull(storage.readRecord(last.id!!))
+    }
+
+    @Test
     fun earlierClickKeepsItsTimeAndPlaceInHistory() {
         val now = DateTime()
         val earlier = DateTime.parse("2025-12-31T23:59:00+01:00")

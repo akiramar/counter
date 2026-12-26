@@ -24,11 +24,9 @@ import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import me.tsukanov.counter.view.dialogs.DeleteDialog
 import me.tsukanov.counter.view.dialogs.EditDialog
 import me.tsukanov.counter.view.dialogs.InfoDialog
-import org.apache.commons.text.StringSubstitutor
 import org.joda.time.LocalDate
 import org.joda.time.format.DateTimeFormat
 import java.util.Locale
-import java.util.Map
 
 /** Counts with one counter. */
 class CounterFragment : CountingFragment() {
@@ -252,12 +250,8 @@ class CounterFragment : CountingFragment() {
                         DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss")
                             .withLocale(Locale.getDefault()),
                     )
-                updateTimestampLabel!!.text = StringSubstitutor.replace(
-                    resources.getText(R.string.last_update_timestamp),
-                    Map.of("timestamp", formattedTimestamp),
-                    "{",
-                    "}",
-                )
+                updateTimestampLabel!!.text =
+                    getString(R.string.last_update_timestamp).replace("{timestamp}", formattedTimestamp)
             } catch (e: IllegalStateException) {
                 Log.e(TAG, "Failed to change last updated date", e)
             }

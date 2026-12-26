@@ -138,12 +138,11 @@ class SqliteCounterStorage(
         )
     }
 
-    override fun readShown(): List<String> {
-        val shown =
-            helper.readableDatabase.rawQuery("SELECT name FROM counters WHERE shown = 1", null)
-                .use { cursor -> cursor.map { it.getString(0) } }
-        return readAll(false).map { it.name }.filter { it in shown }
-    }
+    override fun readShown(): List<String> =
+        helper.readableDatabase.rawQuery("SELECT name, position FROM counters WHERE shown = 1", null)
+            .use { cursor -> cursor.map { it.getString(0) to if (it.isNull(1)) null else it.getInt(1) } }
+            .sortedWith(listOrder({ it.second }, { it.first }))
+            .map { it.first }
 
     override fun writeShown(names: Collection<String>) {
         helper.writableDatabase.transaction {
@@ -219,13 +218,21 @@ class SqliteCounterStorage(
             .toInt()
     }
 
-    override fun readRecords(): List<CounterRecord> = helper.readableDatabase.rawQuery(
+    override fun readRecords(): List<CounterRecord> = queryRecords("", emptyArray())
+
+    override fun readRecords(counterNames: Collection<String>): List<CounterRecord> =
+        queryRecords("WHERE c.name IN (${counterNames.joinToString { "?" }})", counterNames.toTypedArray())
+
+    override fun readRecord(id: Long): CounterRecord? =
+        queryRecords("WHERE r.id = ?", arrayOf(id.toString())).firstOrNull()
+
+    private fun queryRecords(where: String, args: Array<String>) = helper.readableDatabase.rawQuery(
         """
         SELECT c.name, r.kind, r.value, r.at, r.period_from, r.period_to, r.id, r.added, r.note
-        FROM records r JOIN counters c ON c.id = r.counter_id
+        FROM records r JOIN counters c ON c.id = r.counter_id $where
         ORDER BY substr(coalesce(r.at, r.period_from), 1, 7), r.at IS NOT NULL, julianday(r.at), r.id
         """,
-        null,
+        args,
     ).use { cursor -> cursor.map(::toRecord) }
 
     override fun updateRecord(record: CounterRecord) {

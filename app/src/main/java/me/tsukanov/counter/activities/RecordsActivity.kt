@@ -145,7 +145,7 @@ class RecordsActivity : MenuActivity() {
         }
 
         val records =
-            storage.readRecords().filter { it.counterName in names && isShown(it) }
+            storage.readRecords(names).filter(::isShown)
         adapter.counterNames = names
         adapter.showSum = showSum
         adapter.clear()
