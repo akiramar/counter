@@ -13,11 +13,14 @@ import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.color.MaterialColors
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
+import me.tsukanov.counter.SharedPrefKeys
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.YearlyOverview
@@ -38,6 +41,22 @@ class OverviewActivity : AppCompatActivity() {
         toolbar.setNavigationOnClickListener { finish() }
 
         findViewById<View>(R.id.overviewAddGroup).setOnClickListener { editGroup(null) }
+
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val toggle = findViewById<MaterialButtonToggleGroup>(R.id.overviewToggle)
+        toggle.check(
+            if (prefs.getBoolean(SharedPrefKeys.OVERVIEW_BY_COUNTER.key, false)) {
+                R.id.overviewByCounter
+            } else {
+                R.id.overviewByGroup
+            },
+        )
+        toggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                prefs.edit { putBoolean(SharedPrefKeys.OVERVIEW_BY_COUNTER.key, checkedId == R.id.overviewByCounter) }
+                showOverview()
+            }
+        }
         supportFragmentManager.setFragmentResultListener(SummaryDialog.RESULT_SAVED, this) { _, _ -> showOverview() }
     }
 
@@ -67,8 +86,8 @@ class OverviewActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    private fun showRecords(group: CounterGroup, year: Int?) {
-        val intent = Intent(this, RecordsActivity::class.java).putExtra(RecordsActivity.EXTRA_GROUP_ID, group.id)
+    private fun showRecords(target: Intent, year: Int?) {
+        val intent = Intent(target)
         if (year != null) {
             intent.putExtra(RecordsActivity.EXTRA_YEAR, year)
         }
@@ -77,46 +96,82 @@ class OverviewActivity : AppCompatActivity() {
 
     private fun showOverview() {
         val storage = CounterApplication.component!!.localStorage()!!
-        val groups = storage.readGroups()
         val records = storage.readRecords()
+        val names = storage.readAll(false).map { it!!.name }
+        val toggle = findViewById<MaterialButtonToggleGroup>(R.id.overviewToggle)
+        val byCounter = toggle.checkedButtonId == R.id.overviewByCounter
+        val groups = if (byCounter) emptyList() else storage.readGroups()
 
         val container = findViewById<LinearLayout>(R.id.overviewGroups)
         container.removeAllViews()
-        groups.forEach { addGroup(container, it, records) }
-
-        findViewById<View>(R.id.overviewEmpty).visibility = if (groups.isEmpty()) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.overviewLegend).visibility = if (groups.isEmpty()) View.GONE else View.VISIBLE
-
-        val grouped = groups.flatMap { it.counterNames }.toSet()
-        val ungrouped = storage.readAll(false).map { it!!.name }.filter { it !in grouped }
-        findViewById<TextView>(R.id.overviewUngrouped).apply {
-            text = getString(R.string.overview_ungrouped, ungrouped.joinToString())
-            visibility = if (groups.isEmpty() || ungrouped.isEmpty()) View.GONE else View.VISIBLE
+        if (byCounter) {
+            names.forEach { addCounter(container, it, records) }
+        } else {
+            groups.forEach { addGroup(container, it, records) }
         }
+
+        val ungrouped = names - groups.flatMap { it.counterNames }.toSet()
+        findViewById<TextView>(R.id.overviewUngrouped).text =
+            getString(R.string.overview_ungrouped, ungrouped.joinToString())
+        show(R.id.overviewUngrouped, groups.isNotEmpty() && ungrouped.isNotEmpty())
+        show(R.id.overviewEmpty, !byCounter && groups.isEmpty())
+        show(R.id.overviewAddGroup, !byCounter)
+        show(R.id.overviewLegend, container.childCount > 0)
+    }
+
+    private fun show(id: Int, visible: Boolean) {
+        findViewById<View>(id).visibility = if (visible) View.VISIBLE else View.GONE
+    }
+
+    private fun addCounter(container: LinearLayout, name: String, records: List<CounterRecord>) {
+        val target = Intent(this, RecordsActivity::class.java).putExtra(RecordsActivity.EXTRA_COUNTER_NAME, name)
+        val overview = YearlyOverview.of(listOf(name), records, LocalDate.now())
+        // The title already names the counter
+        val view = addTable(container, name, overview, target, headers = listOf(getString(R.string.overview_total)))
+        view.findViewById<View>(R.id.groupEdit).visibility = View.GONE
     }
 
     private fun addGroup(container: LinearLayout, group: CounterGroup, records: List<CounterRecord>) {
-        val view = layoutInflater.inflate(R.layout.overview_group, container, false)
-        view.findViewById<TextView>(R.id.groupName).text = group.name
+        val target = Intent(this, RecordsActivity::class.java).putExtra(RecordsActivity.EXTRA_GROUP_ID, group.id)
+        val severalCounters = group.counterNames.size > 1
+        val view =
+            addTable(
+                container,
+                group.name,
+                YearlyOverview.of(group.counterNames, records, LocalDate.now()),
+                target,
+                showSum = group.showSum && severalCounters,
+                showRatio = group.showRatio && severalCounters,
+            )
         view.findViewById<View>(R.id.groupEdit).apply {
             contentDescription = getString(R.string.group_edit_named, group.name)
             setOnClickListener { editGroup(group.id) }
         }
+    }
 
-        val overview = YearlyOverview.of(group.counterNames, records, LocalDate.now())
+    /** Adds a table whose rows open the records that [target] shows. */
+    private fun addTable(
+        container: LinearLayout,
+        title: String,
+        overview: YearlyOverview,
+        target: Intent,
+        headers: List<String> = overview.counterNames,
+        showSum: Boolean = false,
+        showRatio: Boolean = false,
+    ): View {
+        val view = layoutInflater.inflate(R.layout.overview_group, container, false)
+        view.findViewById<TextView>(R.id.groupName).text = title
         view.findViewById<View>(R.id.groupEmpty).visibility = if (overview.rows.isEmpty()) View.VISIBLE else View.GONE
         if (overview.rows.isNotEmpty()) {
             val table = view.findViewById<TableLayout>(R.id.groupTable)
-            val severalCounters = group.counterNames.size > 1
-            val showSum = group.showSum && severalCounters
-            val showRatio = group.showRatio && severalCounters
-            addHeader(table, group.counterNames, showSum, showRatio)
-            overview.rows.forEach { addRow(table, group, it, showSum, showRatio) }
+            addHeader(table, headers, showSum, showRatio)
+            overview.rows.forEach { addRow(table, target, it, showSum, showRatio) }
             if (overview.rows.size > 1) {
-                addRow(table, group, overview.total, showSum, showRatio)
+                addRow(table, target, overview.total, showSum, showRatio)
             }
         }
         container.addView(view)
+        return view
     }
 
     private fun addHeader(table: TableLayout, names: List<String>, showSum: Boolean, showRatio: Boolean) {
@@ -134,7 +189,7 @@ class OverviewActivity : AppCompatActivity() {
 
     private fun addRow(
         table: TableLayout,
-        group: CounterGroup,
+        records: Intent,
         row: YearlyOverview.Row,
         showSum: Boolean,
         showRatio: Boolean,
@@ -143,7 +198,7 @@ class OverviewActivity : AppCompatActivity() {
         val background = TypedValue()
         theme.resolveAttribute(android.R.attr.selectableItemBackground, background, true)
         view.setBackgroundResource(background.resourceId)
-        view.setOnClickListener { showRecords(group, row.year) }
+        view.setOnClickListener { showRecords(records, row.year) }
         view.addView(
             text(row.year?.toString() ?: getString(R.string.overview_all_years), bold = true, gravity = Gravity.START),
         )

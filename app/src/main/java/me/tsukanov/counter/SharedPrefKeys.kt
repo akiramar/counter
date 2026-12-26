@@ -10,4 +10,5 @@ enum class SharedPrefKeys(val key: String) {
     VIBRATION_ON("vibrationOn"),
     SOUNDS_ON("soundsOn"),
     THEME("theme"),
+    OVERVIEW_BY_COUNTER("overviewByCounter"),
 }

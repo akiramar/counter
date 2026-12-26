@@ -1,6 +1,7 @@
 package me.tsukanov.counter.view.dialogs
 
 import android.app.Dialog
+import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -52,7 +53,9 @@ class RecordDialog : DialogFragment() {
                     finish()
                 }
             }
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { confirmDelete(id) }
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                confirmDelete(requireContext(), id) { finish() }
+            }
         }
         return dialog
     }
@@ -145,16 +148,6 @@ class RecordDialog : DialogFragment() {
         return value
     }
 
-    private fun confirmDelete(id: Long) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setMessage(R.string.record_delete_confirmation)
-            .setPositiveButton(R.string.dialog_button_delete) { _, _ ->
-                storage.deleteRecord(id)
-                finish()
-            }.setNegativeButton(R.string.dialog_button_cancel, null)
-            .show()
-    }
-
     private fun finish() {
         parentFragmentManager.setFragmentResult(RESULT_CHANGED, Bundle.EMPTY)
         dismiss()
@@ -167,6 +160,17 @@ class RecordDialog : DialogFragment() {
         private const val STATE_TIME = "time"
         private const val MAX_VALUE = 999_999_999
         private const val TIME_FORMAT = "yyyy-MM-dd HH:mm:ss"
+
+        /** Deletes a record if the user agrees. */
+        fun confirmDelete(context: Context, id: Long, onDeleted: () -> Unit) {
+            MaterialAlertDialogBuilder(context)
+                .setMessage(R.string.record_delete_confirmation)
+                .setPositiveButton(R.string.dialog_button_delete) { _, _ ->
+                    CounterApplication.component!!.localStorage()!!.deleteRecord(id)
+                    onDeleted()
+                }.setNegativeButton(R.string.dialog_button_cancel, null)
+                .show()
+        }
 
         fun newInstance(id: Long): RecordDialog = RecordDialog().apply {
             arguments = Bundle().apply { putLong(ARGUMENT_ID, id) }

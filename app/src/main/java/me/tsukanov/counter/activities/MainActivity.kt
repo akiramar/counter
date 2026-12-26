@@ -16,6 +16,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.view.menu.MenuBuilder
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.content.edit
@@ -175,8 +176,10 @@ class MainActivity : AppCompatActivity() {
         return super.onKeyDown(keyCode, event) || selectedCounterFragment!!.onKeyDown(keyCode, event)
     }
 
+    @SuppressLint("RestrictedApi") // There is no public way to show icons in the overflow menu
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.main_menu, menu)
+        (menu as? MenuBuilder)?.setOptionalIconsVisible(true)
         return true
     }
 

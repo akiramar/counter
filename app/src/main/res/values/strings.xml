@@ -77,6 +77,9 @@
   <!-- Overview -->
   <string name="overview_title">Overview</string>
   <string name="overview_year">Year</string>
+  <string name="overview_by_group">Groups</string>
+  <string name="overview_by_counter">Counters</string>
+  <string name="overview_total">Total</string>
   <string name="overview_sum">Sum</string>
   <string name="overview_all_years">All</string>
   <string name="overview_per_month">%s/mo</string>
@@ -90,17 +93,18 @@
   <string name="group_counters">Counters in this group</string>
   <string name="group_sum">Add them up</string>
   <string name="group_ratio">Show their ratio</string>
-  <string name="group_empty">Nothing has been counted in this group yet.</string>
+  <string name="group_empty">Nothing has been counted yet.</string>
   <string name="group_no_counters">Pick at least one counter.</string>
   <string name="group_delete">Delete group</string>
   <string name="group_delete_confirmation">Delete this group? Its counters and records will stay.</string>
   <string name="records_title">%1$s · %2$s</string>
   <string name="records_empty">No records here.</string>
-  <string name="record_name_and_value" translatable="false">%1$s  %2$s</string>
-  <string name="record_counted">Counts at: %s</string>
-  <string name="record_correction">Counts at: %s · correction</string>
-  <string name="record_summary">Counts for: %1$s to %2$s · total without times</string>
-  <string name="record_added">Added: %s</string>
+  <string name="record_header_value">Value</string>
+  <string name="record_header_counted">Counts at</string>
+  <string name="record_header_added">Added</string>
+  <string name="record_kind_correction">correction</string>
+  <string name="record_kind_summary">total</string>
+  <string name="record_delete">Delete record</string>
   <string name="record_added_unknown">not known</string>
   <string name="record_edit">Edit record</string>
   <string name="record_missing">This record no longer exists.</string>

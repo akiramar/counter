@@ -24,6 +24,34 @@
         android:orientation="vertical"
         android:padding="8dp">
 
+      <com.google.android.material.button.MaterialButtonToggleGroup
+          android:id="@+id/overviewToggle"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginBottom="8dp"
+          android:paddingStart="8dp"
+          android:paddingEnd="8dp"
+          app:selectionRequired="true"
+          app:singleSelection="true">
+
+        <Button
+            android:id="@+id/overviewByGroup"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/overview_by_group" />
+
+        <Button
+            android:id="@+id/overviewByCounter"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/overview_by_counter" />
+
+      </com.google.android.material.button.MaterialButtonToggleGroup>
+
       <TextView
           android:id="@+id/overviewEmpty"
           android:layout_width="match_parent"

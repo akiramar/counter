@@ -74,6 +74,9 @@
   <!-- Overview -->
   <string name="overview_title">Pregled</string>
   <string name="overview_year">Godina</string>
+  <string name="overview_by_group">Skupine</string>
+  <string name="overview_by_counter">Brojači</string>
+  <string name="overview_total">Ukupno</string>
   <string name="overview_sum">Zbroj</string>
   <string name="overview_all_years">Sve</string>
   <string name="overview_per_month">%s/mj</string>
@@ -87,16 +90,18 @@
   <string name="group_counters">Brojači u skupini</string>
   <string name="group_sum">Zbroji ih</string>
   <string name="group_ratio">Prikaži omjer</string>
-  <string name="group_empty">U ovoj skupini još ništa nije zabilježeno.</string>
+  <string name="group_empty">Još ništa nije zabilježeno.</string>
   <string name="group_no_counters">Odaberi barem jedan brojač.</string>
   <string name="group_delete">Izbriši skupinu</string>
   <string name="group_delete_confirmation">Izbrisati skupinu? Brojači i zapisi ostaju.</string>
   <string name="records_title">%1$s · %2$s</string>
   <string name="records_empty">Ovdje nema zapisa.</string>
-  <string name="record_counted">Računa se: %s</string>
-  <string name="record_correction">Računa se: %s · ispravak</string>
-  <string name="record_summary">Računa se za: %1$s do %2$s · zbroj bez vremena</string>
-  <string name="record_added">Dodano: %s</string>
+  <string name="record_header_value">Iznos</string>
+  <string name="record_header_counted">Računa se</string>
+  <string name="record_header_added">Dodano</string>
+  <string name="record_kind_correction">ispravak</string>
+  <string name="record_kind_summary">zbroj</string>
+  <string name="record_delete">Izbriši zapis</string>
   <string name="record_added_unknown">nepoznato</string>
   <string name="record_edit">Uredi zapis</string>
   <string name="record_missing">Ovaj zapis više ne postoji.</string>
