@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
+import me.tsukanov.counter.domain.CountPeriod
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.IntegerCounter
@@ -13,6 +14,7 @@ import me.tsukanov.counter.infrastructure.Actions
 import me.tsukanov.counter.infrastructure.BroadcastHelper
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import org.joda.time.DateTime
+import org.joda.time.LocalDate
 import org.joda.time.YearMonth
 
 /** Counter storage that keeps every click as a row in a database. Counter values are sums of those rows. */
@@ -43,10 +45,10 @@ class SqliteCounterStorage(
 
     @Throws(MissingCounterException::class)
     override fun click(counterIdentifier: Any, delta: Int, at: DateTime): IntegerCounter {
-        require(delta == 1 || delta == -1) { "A click is +1 or -1, not $delta" }
+        require(delta != 0) { "A click has to change the counter" }
         val name = counterIdentifier.toString()
         helper.writableDatabase.transaction {
-            val value = read(name).value + delta
+            val value = read(name).value.toLong() + delta
             if (value in IntegerCounter.MIN_VALUE..IntegerCounter.MAX_VALUE) {
                 insertTimed(this, idOf(this, name)!!, KIND_CLICK, delta, at)
             }
@@ -114,6 +116,22 @@ class SqliteCounterStorage(
             }
         }
         broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
+    }
+
+    override fun sum(counterIdentifier: Any, period: CountPeriod, day: LocalDate): Int {
+        // Times are stored with their UTC offset, so they start with the local date of the click
+        val prefix = period.datePrefix(day)
+        return helper.readableDatabase.rawQuery(
+            """
+            SELECT coalesce(sum(r.value), 0) FROM records r JOIN counters c ON c.id = r.counter_id
+            WHERE c.name = ? AND substr(coalesce(r.at, r.period_from), 1, ${prefix.length}) = ?
+              AND substr(coalesce(r.at, r.period_to), 1, ${prefix.length}) = ?
+            """,
+            arrayOf(counterIdentifier.toString(), prefix, prefix),
+        ).use { cursor -> cursor.map { it.getLong(0) } }
+            .first()
+            .coerceIn(IntegerCounter.MIN_VALUE.toLong(), IntegerCounter.MAX_VALUE.toLong())
+            .toInt()
     }
 
     override fun readRecords(): List<CounterRecord> = helper.readableDatabase.rawQuery(

@@ -1,13 +1,21 @@
-Keep as many counters as you need, each with its own name and value.
+Counter+ is a simple tally counter that also remembers when you counted. Keep as many counters as you need, set the amount, and tap Add.
 
-There are four ways to count:
-* tap the + and - buttons
-* tap the number, or swipe it up or down
-* press the volume keys
-* use the home screen widget without opening the app
+<b>Count</b>
+* See the total, or only this year, this month or today
+* Add any amount, or a negative one to subtract
+* Pick a past date and time for something you forgot
+* Use the volume keys or the home screen widget to count by one
 
-Long-press the number to reset a counter. You can also turn on sounds and vibration, keep the screen on, hide the buttons, and choose a light or dark theme.
+<b>Look back</b>
+* Totals and monthly averages for every year
+* All records in a table, summed by day, month or year if you like
+* Edit or delete any record
+* Put counters into groups to add them up or compare them
 
-Export your counters in CSV format, or import them from a CSV file.
+<b>Keep your data</b>
+* Export to CSV, and import counters or yearly totals from CSV
+* Back up everything to one file and restore it on another phone
 
-Counter doesn't collect any data. Everything you create stays on your device.
+There are no ads, no tracking and no internet access. Everything stays on your device.
+
+Counter+ is a modified version of Counter by Roman Tsukanov and its contributors. It is a separate app and can be installed next to the original.

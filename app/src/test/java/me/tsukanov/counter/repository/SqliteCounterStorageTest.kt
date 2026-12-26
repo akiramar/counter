@@ -2,6 +2,7 @@ package me.tsukanov.counter.repository
 
 import android.app.Application
 import android.database.sqlite.SQLiteDatabase
+import me.tsukanov.counter.domain.CountPeriod
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.IntegerCounter
@@ -9,6 +10,7 @@ import me.tsukanov.counter.infrastructure.Actions
 import me.tsukanov.counter.infrastructure.BroadcastHelper
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import org.joda.time.DateTime
+import org.joda.time.LocalDate
 import org.joda.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -89,10 +91,21 @@ class SqliteCounterStorageTest {
     }
 
     @Test
+    fun clickCanAddAnyAmountAsOneRecord() {
+        storage.write(IntegerCounter("P"))
+
+        assertEquals(5, storage.click("P", 5).value)
+        assertEquals(2, storage.click("P", -3).value)
+        assertEquals(listOf(5, -3), storage.readRecords().map { (it as CounterRecord.Click).value })
+        assertThrows(IllegalArgumentException::class.java) { storage.click("P", 0) }
+    }
+
+    @Test
     fun clickPastTheLimitIsNotRecorded() {
         storage.write(IntegerCounter("P", IntegerCounter.MAX_VALUE))
 
         assertEquals(IntegerCounter.MAX_VALUE, storage.click("P", 1).value)
+        assertEquals(IntegerCounter.MAX_VALUE, storage.click("P", Int.MAX_VALUE).value)
         assertEquals(1, storage.readRecords().size)
     }
 
@@ -252,5 +265,29 @@ class SqliteCounterStorageTest {
 
         assertEquals(2, storage.read("P").value)
         assertEquals(2, storage.readRecords().size)
+    }
+
+    @Test
+    fun addsUpRecordsFromThePeriodOfADay() {
+        storage.write(IntegerCounter("P"))
+        storage.write(IntegerCounter("Other"))
+        val day = LocalDate(2026, 12, 26)
+        // Late in the evening locally, which is already the next day in UTC
+        storage.click("P", 1, DateTime.parse("2026-12-26T23:30:00.000-05:00"))
+        storage.click("P", 1, DateTime.parse("2026-12-26T00:10:00.000+01:00"))
+        storage.click("P", -1, DateTime.parse("2026-12-01T10:00:00.000+01:00"))
+        storage.click("P", 1, DateTime.parse("2026-01-01T10:00:00.000+01:00"))
+        storage.click("P", 1, DateTime.parse("2025-12-26T10:00:00.000+01:00"))
+        storage.click("Other", 1, DateTime.parse("2026-12-26T10:00:00.000+01:00"))
+        storage.writeSummary(summary(100))
+        storage.writeSummary(CounterRecord.Summary("P", 10, YearMonth(2026, 3), YearMonth(2026, 12)))
+
+        assertEquals(113, storage.sum("P", CountPeriod.TOTAL, day))
+        assertEquals(storage.read("P").value, storage.sum("P", CountPeriod.TOTAL, day))
+        assertEquals(12, storage.sum("P", CountPeriod.YEAR, day))
+        assertEquals(1, storage.sum("P", CountPeriod.MONTH, day))
+        assertEquals(2, storage.sum("P", CountPeriod.DAY, day))
+        assertEquals(0, storage.sum("P", CountPeriod.DAY, day.plusDays(1)))
+        assertEquals(100, storage.sum("P", CountPeriod.YEAR, LocalDate(2024, 5, 1)))
     }
 }

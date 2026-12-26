@@ -13,6 +13,61 @@
       android:minHeight="?attr/actionBarSize"
       app:navigationIcon="@drawable/ic_back" />
 
+  <com.google.android.material.button.MaterialButtonToggleGroup
+      android:id="@+id/recordsGrouping"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:paddingStart="16dp"
+      android:paddingEnd="16dp"
+      app:selectionRequired="true"
+      app:singleSelection="true">
+
+    <Button
+        android:id="@+id/groupingNone"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:text="@string/grouping_none" />
+
+    <Button
+        android:id="@+id/groupingDay"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:text="@string/grouping_day" />
+
+    <Button
+        android:id="@+id/groupingMonth"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:text="@string/period_month" />
+
+    <Button
+        android:id="@+id/groupingYear"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:text="@string/period_year" />
+
+  </com.google.android.material.button.MaterialButtonToggleGroup>
+
   <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"

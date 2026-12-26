@@ -11,32 +11,37 @@ import android.media.SoundPool
 import android.os.Bundle
 import android.os.Vibrator
 import android.util.Log
-import android.view.GestureDetector
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
+import androidx.core.content.edit
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
+import com.google.android.material.button.MaterialButtonToggleGroup
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
+import me.tsukanov.counter.domain.CountPeriod
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import me.tsukanov.counter.view.dialogs.DeleteDialog
 import me.tsukanov.counter.view.dialogs.EditDialog
 import org.apache.commons.text.StringSubstitutor
 import org.joda.time.DateTime
+import org.joda.time.LocalDate
 import org.joda.time.format.DateTimeFormat
 import java.util.Locale
 import java.util.Map
-import kotlin.math.abs
 
 class CounterFragment : Fragment() {
     /** Name is used as a key to look up and modify counter value in storage.  */
@@ -48,10 +53,15 @@ class CounterFragment : Fragment() {
     private var counterLabel: TextView? = null
     private var updateTimestampLabel: TextView? = null
     private var clickTimeButton: Button? = null
-    private var incrementButton: Button? = null
-    private var decrementButton: Button? = null
+    private var amountInput: EditText? = null
+    private var addButton: Button? = null
 
     private var counter: IntegerCounter? = null
+
+    private var period = CountPeriod.TOTAL
+
+    /** The day for which the value is shown. */
+    private var shownDay: LocalDate? = null
 
     /** When the next click was made, or null for the moment it is made. */
     private var clickTime: DateTime? = null
@@ -59,6 +69,9 @@ class CounterFragment : Fragment() {
         object : Runnable {
             override fun run() {
                 updateClickTime()
+                if (shownDay != LocalDate()) {
+                    updateInterface()
+                }
                 clickTimeButton?.postDelayed(this, CLICK_TIME_REFRESH_INTERVAL)
             }
         }
@@ -137,16 +150,7 @@ class CounterFragment : Fragment() {
 
         counterLabel = view.findViewById(R.id.counterLabel)
 
-        incrementButton = view.findViewById(R.id.incrementButton)
-        incrementButton!!.setOnClickListener { v: View? -> increment() }
-
-        decrementButton = view.findViewById(R.id.decrementButton)
-        decrementButton!!.setOnClickListener { v: View? -> decrement() }
-
-        if (sharedPrefs!!.getBoolean(SharedPrefKeys.HIDE_CONTROLS.key, false)) {
-            incrementButton!!.visibility = View.GONE
-            decrementButton!!.visibility = View.GONE
-        }
+        setUpAmount(view)
 
         clickTimeButton = view.findViewById(R.id.clickTimeButton)
         clickTimeButton!!.setOnClickListener { v: View? ->
@@ -156,75 +160,66 @@ class CounterFragment : Fragment() {
             }.show(clickTime ?: DateTime())
         }
 
+        setUpPeriodToggle(view.findViewById(R.id.periodToggle))
+
         updateTimestampLabel = view.findViewById(R.id.updateTimestampLabel)
 
         if (sharedPrefs!!.getBoolean(SharedPrefKeys.HIDE_LAST_UPDATE.key, false)) {
             updateTimestampLabel!!.visibility = View.GONE
         }
 
-        setUpCounterFrame(view.findViewById(R.id.counterFrame))
-
         updateInterface()
 
         return view
     }
 
-    /** Tapping the number adds one, swiping up or down adds or subtracts one, and a long press offers a reset. */
-    @SuppressLint("ClickableViewAccessibility") // Taps and long presses go through performClick and performLongClick
-    private fun setUpCounterFrame(counterFrame: View) {
-        counterFrame.setOnClickListener { v: View? ->
-            if (isLabelControlOn) {
-                increment()
+    private fun setUpPeriodToggle(toggle: MaterialButtonToggleGroup) {
+        period = CountPeriod.of(sharedPrefs!!.getString(SharedPrefKeys.COUNT_PERIOD.key, null))
+        toggle.check(PERIOD_BUTTONS.getValue(period))
+        toggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                period = PERIOD_BUTTONS.entries.first { it.value == checkedId }.key
+                sharedPrefs!!.edit { putString(SharedPrefKeys.COUNT_PERIOD.key, period.name) }
+                updateInterface()
             }
-        }
-        counterFrame.setOnLongClickListener { v: View? ->
-            if (isLabelControlOn) {
-                showResetConfirmationDialog()
-            }
-            isLabelControlOn
-        }
-
-        var longPressed = false
-        val gestureDetector =
-            GestureDetector(
-                requireContext(),
-                object : GestureDetector.SimpleOnGestureListener() {
-                    override fun onSingleTapUp(e: MotionEvent): Boolean = counterFrame.performClick()
-
-                    override fun onLongPress(e: MotionEvent) {
-                        longPressed = counterFrame.performLongClick()
-                    }
-                },
-            )
-        // Otherwise the second of two quick taps would count as a double tap instead of a tap
-        gestureDetector.setOnDoubleTapListener(null)
-
-        val swipeDistance = SWIPE_DISTANCE_DP * resources.displayMetrics.density
-        var downX = 0f
-        var downY = 0f
-        counterFrame.setOnTouchListener { v: View, event: MotionEvent ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = event.x
-                    downY = event.y
-                    longPressed = false
-                }
-
-                MotionEvent.ACTION_UP -> {
-                    val dx = event.x - downX
-                    val dy = event.y - downY
-                    if (!longPressed && isLabelControlOn && abs(dy) > swipeDistance && abs(dy) > abs(dx)) {
-                        if (dy > 0) decrement() else increment()
-                    }
-                }
-            }
-            gestureDetector.onTouchEvent(event)
-            true
         }
     }
 
-    private val isLabelControlOn: Boolean
-        get() = sharedPrefs!!.getBoolean(SharedPrefKeys.LABEL_CONTROL_ON.key, true)
+    private fun setUpAmount(view: View) {
+        amountInput = view.findViewById(R.id.amountInput)
+        amountInput!!.doAfterTextChanged { updateAddButton() }
+        view.findViewById<View>(R.id.decreaseAmountButton).setOnClickListener { changeAmount(-1) }
+        view.findViewById<View>(R.id.increaseAmountButton).setOnClickListener { changeAmount(1) }
+
+        addButton = view.findViewById(R.id.addButton)
+        addButton!!.setOnClickListener {
+            val amount = amount ?: return@setOnClickListener
+            // So that a forgotten amount can't be added again
+            setAmount(1)
+            amountInput!!.clearFocus()
+            ViewCompat.getWindowInsetsController(it)?.hide(WindowInsetsCompat.Type.ime())
+            count(amount)
+        }
+    }
+
+    private val amount: Int? get() = amountInput!!.text.toString().toIntOrNull()
+
+    private fun setAmount(amount: Int) {
+        amountInput!!.setText(amount.toString())
+        amountInput!!.setSelection(amountInput!!.length())
+    }
+
+    private fun changeAmount(delta: Int) {
+        val changed = (amount ?: 0).toLong() + delta
+        setAmount(changed.coerceIn(-MAX_AMOUNT, MAX_AMOUNT).toInt())
+    }
+
+    private fun updateAddButton() {
+        val amount = amount ?: 0
+        addButton!!.isEnabled =
+            amount != 0 &&
+            counter!!.value.toLong() + amount in IntegerCounter.MIN_VALUE.toLong()..IntegerCounter.MAX_VALUE.toLong()
+    }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.counter_menu, menu)
@@ -238,7 +233,7 @@ class CounterFragment : Fragment() {
         when (keyCode) {
             KeyEvent.KEYCODE_VOLUME_UP -> {
                 if (sharedPrefs!!.getBoolean(SharedPrefKeys.HARDWARE_BTN_CONTROL_ON.key, true)) {
-                    increment()
+                    count(1)
                     return true
                 }
                 return false
@@ -246,7 +241,7 @@ class CounterFragment : Fragment() {
 
             KeyEvent.KEYCODE_VOLUME_DOWN -> {
                 if (sharedPrefs!!.getBoolean(SharedPrefKeys.HARDWARE_BTN_CONTROL_ON.key, true)) {
-                    decrement()
+                    count(-1)
                     return true
                 }
                 return false
@@ -309,18 +304,11 @@ class CounterFragment : Fragment() {
         dialog.show(parentFragmentManager, DeleteDialog.TAG)
     }
 
-    private fun increment() {
-        click(1)
-        vibrate(DEFAULT_VIBRATION_DURATION)
-        playSound(incrementSound)
-
-        updateInterface()
-    }
-
-    private fun decrement() {
-        click(-1)
-        vibrate(DEFAULT_VIBRATION_DURATION + 20)
-        playSound(decrementSound)
+    /** Adds [amount], which can be negative, to the counter. */
+    private fun count(amount: Int) {
+        click(amount)
+        vibrate(if (amount > 0) DEFAULT_VIBRATION_DURATION else DEFAULT_VIBRATION_DURATION + 20)
+        playSound(if (amount > 0) incrementSound else decrementSound)
 
         updateInterface()
     }
@@ -350,17 +338,19 @@ class CounterFragment : Fragment() {
             throw RuntimeException(e)
         }
 
-        updateInterface()
         saveValue()
+        updateInterface()
     }
 
     /** Updates UI elements of the fragment based on current value of the counter.  */
     @SuppressLint("SetTextI18n")
     private fun updateInterface() {
-        counterLabel!!.text = counter!!.value.toString()
+        val today = LocalDate()
+        shownDay = today
+        counterLabel!!.text =
+            CounterApplication.component!!.localStorage()!!.sum(counter!!.name, period, today).toString()
 
-        incrementButton!!.isEnabled = counter!!.value < IntegerCounter.MAX_VALUE
-        decrementButton!!.isEnabled = counter!!.value > IntegerCounter.MIN_VALUE
+        updateAddButton()
 
         if (counter!!.lastUpdatedDate != null) {
             try {
@@ -413,7 +403,15 @@ class CounterFragment : Fragment() {
         private const val DEFAULT_VIBRATION_DURATION: Long = 30 // Milliseconds
         private const val CLICK_TIME_REFRESH_INTERVAL: Long = 1_000 // Milliseconds
         private const val MAX_SOUND_STREAMS = 4
-        private const val SWIPE_DISTANCE_DP = 48
+        private const val MAX_AMOUNT = 999_999_999L
+
+        private val PERIOD_BUTTONS =
+            mapOf(
+                CountPeriod.TOTAL to R.id.periodTotal,
+                CountPeriod.YEAR to R.id.periodYear,
+                CountPeriod.MONTH to R.id.periodMonth,
+                CountPeriod.DAY to R.id.periodDay,
+            )
 
         private const val STATE_SELECTED_COUNTER_NAME = "SELECTED_COUNTER_NAME"
     }

@@ -77,14 +77,6 @@ class RecordDialog : DialogFragment() {
         counters.setSelection(names.indexOf(record.counterName))
         counters.isEnabled = names.size > 1
 
-        val clickValue = view.findViewById<Spinner>(R.id.record_click_value)
-        clickValue.adapter =
-            ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, listOf("+1", "-1"))
-        clickValue.setSelection(if (record.value > 0) 0 else 1)
-        clickValue.visibility = if (record is CounterRecord.Click) View.VISIBLE else View.GONE
-
-        view.findViewById<View>(R.id.record_value_layout).visibility =
-            if (record is CounterRecord.Click) View.GONE else View.VISIBLE
         view.findViewById<EditText>(R.id.record_value).setText(record.value.toString())
 
         val monthLayout = view.findViewById<View>(R.id.record_month_layout)
@@ -120,7 +112,7 @@ class RecordDialog : DialogFragment() {
         val name = view.findViewById<Spinner>(R.id.record_counter).selectedItem as String
         return when (record) {
             is CounterRecord.Click -> {
-                val value = if (view.findViewById<Spinner>(R.id.record_click_value).selectedItemPosition == 0) 1 else -1
+                val value = readValue(view) ?: return null
                 record.copy(counterName = name, value = value, at = pickedTime ?: record.at)
             }
 

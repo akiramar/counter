@@ -50,11 +50,19 @@ android {
 
         namespace 'me.tsukanov.counter'
         applicationId 'io.github.akiramar.counterplus'
-        versionCode 18
-        // The second part is the original version this fork is based on
-        versionName "1.17-${rootProject.ext.appVersion}"
+        versionCode 25
+        // Literal, because F-Droid reads it from this file without running Gradle
+        versionName "1.24"
+        // Written by hand, so that the same source always gives the same APK
+        buildConfigField "String", "RELEASE_DATE", "\"2026-12-26\""
 
         testInstrumentationRunner "android.test.InstrumentationTestRunner"
+    }
+
+    // The list of dependencies that is otherwise added to the signed APK is encrypted for Google Play
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     // Without the (untracked) release.properties the release APK stays unsigned

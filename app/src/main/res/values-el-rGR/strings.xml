@@ -33,16 +33,12 @@
   <string name="settings_keep_on_title">Κρατήστε την οθόνη ενεργή</string>
   <string name="settings_keep_on_summary">Κρατήστε την οθόνη ενεργή όσο η εφαρμογή είναι ανοιχτή</string>
   <string name="settings_controls">Στοιχεία ελέγχου</string>
-  <string name="settings_hide_controls_title">Απόκρυψη των κουμπιών</string>
-  <string name="settings_hide_controls_summary">Μετράτε με τα κουμπιά έντασης ή πατώντας και σύροντας τον αριθμό</string>
   <string name="settings_sounds_title">Ενεργοποίηση ήχων</string>
   <string name="settings_sounds_summary">Αναπαραγωγή ήχων κατά την αλλαγή τιμών</string>
   <string name="settings_vibration_title">Ενεργοποίηση δόνησης</string>
   <string name="settings_vibration_summary">Δόνηση στις αλλαγές τιμής</string>
   <string name="settings_hard_title">Χρήση πλήκτρων</string>
   <string name="settings_hard_summary">Αύξηση και μείωση με τα κουμπιά έντασης</string>
-  <string name="settings_label_increment_title">Πατήστε και σύρετε τον αριθμό</string>
-  <string name="settings_label_increment_summary">Πατήστε ή σύρετε προς τα πάνω για αύξηση, σύρετε προς τα κάτω για μείωση και πατήστε παρατεταμένα για επαναφορά</string>
   <string name="settings_hide_last_update_title">Απόκρυψη της τελευταίας χρονοσήμανσης αλλαγής</string>
   <string name="settings_other">Άλλα</string>
   <string name="settings_version_title">Έκδοση</string>
@@ -79,7 +75,6 @@
   <string name="toast_unable_to_modify">Κάτι πήγε στραβά κατά την ενημέρωση του μετρητή. Συγγνώμη!</string>
   <string name="toast_unable_to_export">Κάτι πήγε στραβά κατά την εξαγωγή των μετρητών. Συγνώμη!</string>
   <string name="toast_unable_to_import">Κάτι πήγε στραβά κατά την ανάγνωση του αρχείου. Συγγνώμη!</string>
-  <string name="toast_tutorial">Πατήστε ή σύρετε τον αριθμό για να μετρήσετε.</string>
   <!-- Other stuff -->
   <string name="default_counter_name">Πρώτος μετρητής</string>
 </resources>

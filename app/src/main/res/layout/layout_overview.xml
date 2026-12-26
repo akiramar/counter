@@ -75,6 +75,14 @@
           android:textSize="12sp" />
 
       <TextView
+          android:id="@+id/overviewRatioLegend"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:padding="8dp"
+          android:text="@string/overview_ratio_legend"
+          android:textSize="12sp" />
+
+      <TextView
           android:id="@+id/overviewUngrouped"
           android:layout_width="match_parent"
           android:layout_height="wrap_content"

@@ -9,11 +9,11 @@
     android:translateX="58.58225"
     android:translateY="58.58225">
     <path
-      android:fillColor="#3863ac"
+      android:fillColor="#A3242B"
       android:pathData="M213.83,230L474.3,230A20.92,20.92 0,0 1,495.22 250.92L495.22,409.08A20.92,20.92 0,0 1,474.3 430L213.83,430A20.92,20.92 0,0 1,192.91 409.08L192.91,250.92A20.92,20.92 0,0 1,213.83 230z"
       android:strokeWidth="1.42594" />
     <path
-      android:fillColor="#3863ac"
+      android:fillColor="#A3242B"
       android:pathData="M-95.57,230L164.9,230A20.92,20.92 0,0 1,185.82 250.92L185.82,409.08A20.92,20.92 0,0 1,164.9 430L-95.57,430A20.92,20.92 0,0 1,-116.49 409.08L-116.49,250.92A20.92,20.92 0,0 1,-95.57 230z"
       android:strokeWidth="1.42594" />
     <group>

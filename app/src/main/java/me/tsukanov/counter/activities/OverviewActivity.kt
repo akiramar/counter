@@ -23,6 +23,7 @@ import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
+import me.tsukanov.counter.domain.WholeRatio
 import me.tsukanov.counter.domain.YearlyOverview
 import me.tsukanov.counter.view.Themes
 import me.tsukanov.counter.view.dialogs.SummaryDialog
@@ -121,6 +122,8 @@ class OverviewActivity : AppCompatActivity() {
         show(R.id.overviewUngrouped, groups.isNotEmpty() && ungrouped.isNotEmpty())
         show(R.id.overviewEmpty, !byCounter && groups.isEmpty())
         show(R.id.overviewAddGroup, !byCounter)
+        val showsWholeRatio = isRatioWhole() && groups.any { it.showRatio && it.counterNames.size > 1 }
+        show(R.id.overviewRatioLegend, showsWholeRatio)
         show(R.id.overviewLegend, container.childCount > 0)
     }
 
@@ -213,7 +216,7 @@ class OverviewActivity : AppCompatActivity() {
         }
         if (showRatio) {
             for (index in 1 until row.cells.size) {
-                view.addView(text(row.ratioToFirst(index)?.let(decimals(2)::format) ?: NOTHING))
+                view.addView(text(row.ratioToFirst(index)?.let(::formatRatio) ?: NOTHING))
             }
         }
         table.addView(view)
@@ -231,6 +234,14 @@ class OverviewActivity : AppCompatActivity() {
             addView(text(total).apply { setPadding(paddingLeft, paddingTop, paddingRight, 0) })
             addView(text(average, secondary = true).apply { setPadding(paddingLeft, 0, paddingRight, paddingBottom) })
         }
+    }
+
+    private fun isRatioWhole(): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(this).getBoolean(SharedPrefKeys.WHOLE_RATIOS.key, false)
+
+    private fun formatRatio(ratio: Double): String {
+        val whole = if (isRatioWhole()) WholeRatio.of(ratio) else null
+        return whole?.toString() ?: decimals(2).format(ratio)
     }
 
     private fun decimals(digits: Int): NumberFormat = NumberFormat.getNumberInstance().apply {

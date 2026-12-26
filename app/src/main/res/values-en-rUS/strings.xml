@@ -35,8 +35,6 @@
   <string name="settings_vibration_summary">Vibrate on value changes</string>
   <string name="settings_hard_title">Use hardware buttons</string>
   <string name="settings_hard_summary">Count up and down with the volume keys</string>
-  <string name="settings_label_increment_title">Tap and swipe the number</string>
-  <string name="settings_label_increment_summary">Tap or swipe up to count up, swipe down to count down, and long-press to reset</string>
   <string name="settings_other">Other</string>
   <string name="settings_version_title">Version</string>
   <string name="settings_wipe_title">Remove all counters</string>

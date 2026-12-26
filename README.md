@@ -1,49 +1,34 @@
-# Counter+ (a personal fork of Counter)
+# Counter+
 
-This is a modified version of [gentlecat/counter](https://github.com/gentlecat/counter) (Apache License 2.0). Every click is stored with its date and time, an overview shows totals, monthly averages and ratios by year, and the whole history can be exported to CSV, and everything can be backed up to a file and restored. It installs next to the original. The rest of this file is from the original.
+A [tally counter](https://en.wikipedia.org/wiki/Tally_counter) for Android that also remembers when you counted. Every record is stored with its date and time, so you can see the total or only this year, this month or today, compare years, and correct or delete single records.
 
-# Counter
+<img src="metadata/en-US/images/phoneScreenshots/1.png" width="150" />&nbsp;&nbsp;&nbsp;&nbsp;<img src="metadata/en-US/images/phoneScreenshots/2.png" width="150" />&nbsp;&nbsp;&nbsp;&nbsp;<img src="metadata/en-US/images/phoneScreenshots/3.png" width="150" />&nbsp;&nbsp;&nbsp;&nbsp;<img src="metadata/en-US/images/phoneScreenshots/4.png" width="150" />&nbsp;&nbsp;&nbsp;&nbsp;<img src="metadata/en-US/images/phoneScreenshots/5.png" width="150" />
 
-Simple [tally counter](https://en.wikipedia.org/wiki/Tally_counter) for Android. Keep as many counters as you need, each with its own name and value. Count with the on-screen buttons, by tapping or swiping the number, with the volume keys, or from a home screen widget. Counters can be exported to and imported from CSV.
+* Add any amount, now or at a past date and time
+* Yearly totals and monthly averages, for single counters and for groups
+* Records in a table, summed by day, month or year
+* Export to and import from CSV, backup of everything to one file
+* Home screen widget
+* No ads, no tracking, no internet access
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80" />](https://f-droid.org/packages/me.tsukanov.counter)
+## About this fork
 
-> [!WARNING]  
-> **Note that the app is no longer available from the Google Play Store.** See [the section below](#google-play) for details.
+Counter+ is a modified version of [gentlecat/counter](https://github.com/gentlecat/counter) by Roman Tsukanov and is developed separately. It has its own application ID, so it installs next to the original. Please report problems with Counter+ [here](https://github.com/akiramar/counter/issues), not to the original project.
 
----
+The code is available under the [Apache License 2.0](LICENSE.txt), like the original.
 
-<img src="metadata/en-US/images/phoneScreenshotsFramed/5_framed.png" width="150" />&nbsp;&nbsp;&nbsp;&nbsp;<img src="metadata/en-US/images/phoneScreenshotsFramed/1_framed.png" width="150" />&nbsp;&nbsp;&nbsp;&nbsp;<img src="metadata/en-US/images/phoneScreenshotsFramed/2_framed.png" width="150" />&nbsp;&nbsp;&nbsp;&nbsp;<img src="metadata/en-US/images/phoneScreenshotsFramed/3_framed.png" width="150" />&nbsp;&nbsp;&nbsp;&nbsp;<img src="metadata/en-US/images/phoneScreenshotsFramed/4_framed.png" width="150" />
+## Building
 
-## Contributing
+```
+./gradlew assembleRelease
+```
 
-> [!IMPORTANT]
-> **🚧 This app is not actively maintained.**
-
-Feel free to make improvements, report issues, and create pull requests. If you want to help with
-translation, go to project's [page on Crowdin](http://crowdin.net/project/simple-counter) (please,
-don't translate resources directly).
+JDK 17 or newer and the Android SDK are needed. Without a `release.properties` file the APK is left unsigned.
 
 ## Credits
 
 Huge thanks to all [contributors](https://github.com/gentlecat/counter/contributors)
-and [translators](https://crowdin.net/project/simple-counter).
+and [translators](https://crowdin.net/project/simple-counter) of the original app.
 
-* Application icon made by @armand-leguillou
+* Application icon made by @armand-leguillou, recolored for Counter+
 * Sounds from [adobeflash.com](https://www.adobeflash.com/download/sounds/clicks/)
-
-## Google Play
-
-Google decided to terminate my developer account for no apparent reason, so Counter is no longer available on the Play Store. I've never received any notices or warnings before this. Counter was the only app that I [published on the Play Store](https://web.archive.org/web/20250121131910/https://play.google.com/store/apps/details?id=me.tsukanov.counter) for over 12 years. Before removal, it was installed on over 500k active devices, was downloaded over 1 million times and had 4.5 rating with almost 6.5k reviews.
-
-I tried going through the appeal process, but they refuse to tell me what the issue is. In fact, it seems like I'm forever banned from publishing anything on their store.
-
-This is the notice which I received:
-
-![](https://github.com/user-attachments/assets/353c5c36-b043-420a-b1b9-00da3333ea40)
-
-Some screenshots from my developer dashboard before I lost access to it:
-
-<img width="768" alt="summary" src="https://github.com/user-attachments/assets/7dfe7cc3-f8fe-4828-8804-3df5d3d55662" />
-
-<img width="1199" alt="installs_5y" src="https://github.com/user-attachments/assets/fd2b36ed-eaaa-4a8c-bfb5-fd13a1238943" />

@@ -33,16 +33,12 @@
   <string name="settings_keep_on_title">Garder l\'écran allumé</string>
   <string name="settings_keep_on_summary">Garder l\'écran allumé tant que l\'application est ouverte</string>
   <string name="settings_controls">Contrôles</string>
-  <string name="settings_hide_controls_title">Masquer les boutons</string>
-  <string name="settings_hide_controls_summary">Comptez avec les boutons de volume ou en touchant et en balayant le nombre</string>
   <string name="settings_sounds_title">Activer les sons</string>
   <string name="settings_sounds_summary">Jouer des sons lors du changement de valeurs</string>
   <string name="settings_vibration_title">Activer le vibreur</string>
   <string name="settings_vibration_summary">Vibrer sur les changements de valeur</string>
   <string name="settings_hard_title">Utiliser les boutons physiques</string>
   <string name="settings_hard_summary">Augmenter et diminuer la valeur avec les boutons de volume</string>
-  <string name="settings_label_increment_title">Touchez ou balayez le nombre</string>
-  <string name="settings_label_increment_summary">Touchez ou balayez vers le haut pour incrémenter, balayez vers le bas pour décrémenter, et appuyez longuement pour réinitialiser</string>
   <string name="settings_hide_last_update_title">Masquer l\'horodatage de la dernière modification</string>
   <string name="settings_other">Autre</string>
   <string name="settings_version_title">Version</string>
@@ -79,7 +75,6 @@
   <string name="toast_unable_to_modify">Une erreur s\'est produite lors de la mise à jour du compteur. Désolé !</string>
   <string name="toast_unable_to_export">Une erreur s\'est produite lors de l\'exportation des compteurs. Désolé !</string>
   <string name="toast_unable_to_import">Une erreur s\'est produite lors de la lecture du fichier. Désolé !</string>
-  <string name="toast_tutorial">Touchez ou balayez le nombre pour compter.</string>
   <!-- Other stuff -->
   <string name="default_counter_name">Nouveau compteur</string>
 </resources>

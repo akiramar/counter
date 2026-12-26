@@ -33,16 +33,12 @@
   <string name="settings_keep_on_title">Utrzymuj włączony ekran</string>
   <string name="settings_keep_on_summary">Utrzymuj włączony ekran, gdy aplikacja jest otwarta</string>
   <string name="settings_controls">Sterowanie</string>
-  <string name="settings_hide_controls_title">Ukryj przyciski</string>
-  <string name="settings_hide_controls_summary">Licz za pomocą przycisków głośności albo stukając w liczbę lub przesuwając po niej palcem</string>
   <string name="settings_sounds_title">Włącz dźwięki</string>
   <string name="settings_sounds_summary">Odtwórz dźwięk przy zmienianiu wartości</string>
   <string name="settings_vibration_title">Włącz wibracje</string>
   <string name="settings_vibration_summary">Wibruj przy zmienianiu wartości</string>
   <string name="settings_hard_title">Użyj przycisków sprzętowych</string>
   <string name="settings_hard_summary">Zwiększaj i zmniejszaj wartość przyciskami głośności</string>
-  <string name="settings_label_increment_title">Stuknij lub przesuń liczbę</string>
-  <string name="settings_label_increment_summary">Stuknij lub przesuń w górę, aby zwiększyć, przesuń w dół, aby zmniejszyć, albo przytrzymaj, aby zresetować</string>
   <string name="settings_hide_last_update_title">Ukryj znacznik czasu ostatniej zmiany</string>
   <string name="settings_other">Inne</string>
   <string name="settings_version_title">Wersja</string>
@@ -81,7 +77,6 @@
   <string name="toast_unable_to_modify">Coś poszło nie tak podczas aktualizacji licznika. Przepraszamy!</string>
   <string name="toast_unable_to_export">Coś poszło nie tak podczas eksportowania liczników. Przepraszamy!</string>
   <string name="toast_unable_to_import">Coś poszło nie tak podczas odczytu pliku. Przepraszamy!</string>
-  <string name="toast_tutorial">Stuknij liczbę lub przesuń po niej palcem, aby liczyć.</string>
   <!-- Other stuff -->
   <string name="default_counter_name">Nowy licznik</string>
 </resources>

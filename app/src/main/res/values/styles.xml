@@ -20,14 +20,6 @@
     <item name="android:windowAnimationStyle">@null</item>
   </style>
 
-  <style name="increment_button">
-    <item name="android:textSize">90sp</item>
-  </style>
-
-  <style name="decrement_button">
-    <item name="android:textSize">45sp</item>
-  </style>
-
   <style name="counter_value">
     <item name="android:textColor">?android:attr/textColorPrimary</item>
     <item name="android:textStyle">bold</item>

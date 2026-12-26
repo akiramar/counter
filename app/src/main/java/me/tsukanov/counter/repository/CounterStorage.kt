@@ -1,9 +1,11 @@
 package me.tsukanov.counter.repository
 
+import me.tsukanov.counter.domain.CountPeriod
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import org.joda.time.DateTime
+import org.joda.time.LocalDate
 
 interface CounterStorage<T> {
     /**
@@ -21,7 +23,7 @@ interface CounterStorage<T> {
     fun first(): T?
 
     /**
-     * Records a click of [delta] (+1 or -1) made at [at], and returns the counter with its new value. A click that
+     * Records a click that adds [delta] (which can be negative) at [at], and returns the counter with its new value. A click that
      * would take the counter out of the allowed range isn't recorded.
      */
     @Throws(MissingCounterException::class)
@@ -42,6 +44,12 @@ interface CounterStorage<T> {
      */
     @Throws(MissingCounterException::class)
     fun writeSummary(summary: CounterRecord.Summary)
+
+    /**
+     * Adds up a counter's records from the [period] that [day] is in. A yearly summary has no detailed times, so it only
+     * counts if all of its months are in the period.
+     */
+    fun sum(counterIdentifier: Any, period: CountPeriod, day: LocalDate = LocalDate()): Int
 
     /** Retrieves records of all counters, from the oldest. */
     fun readRecords(): List<CounterRecord>

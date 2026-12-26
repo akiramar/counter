@@ -1,1 +1,1 @@
-Simple tally counter with a home screen widget
+Tally counter that remembers when, with totals by day, month and year

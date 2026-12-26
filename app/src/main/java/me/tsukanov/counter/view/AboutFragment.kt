@@ -10,6 +10,7 @@ import android.widget.TextView
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import me.tsukanov.counter.BuildConfig
 import me.tsukanov.counter.R
 
 class AboutFragment : PreferenceFragmentCompat() {
@@ -25,7 +26,7 @@ class AboutFragment : PreferenceFragmentCompat() {
 
         openOnClick("tipOriginalAuthor", "https://counter.roman.zone/tip?utm_source=app")
         openOnClick("tipForkAuthor", "https://ko-fi.com/akiramar")
-        findPreference<Preference>("version")!!.summary = appVersion
+        findPreference<Preference>("version")!!.summary = "$appVersion · ${BuildConfig.RELEASE_DATE}"
         findPreference<Preference>("details")!!.setOnPreferenceClickListener {
             showDetails()
             true

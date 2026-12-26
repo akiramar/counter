@@ -21,12 +21,6 @@
         android:key="hardControlOn"
         android:summary="@string/settings_hard_summary"
         android:title="@string/settings_hard_title" />
-    <CheckBoxPreference
-        android:defaultValue="true"
-        android:icon="@drawable/ic_plus_one"
-        android:key="labelControlOn"
-        android:summary="@string/settings_label_increment_summary"
-        android:title="@string/settings_label_increment_title" />
   </PreferenceCategory>
 
   <PreferenceCategory android:title="@string/settings_display">
@@ -45,15 +39,15 @@
         android:title="@string/settings_keep_on_title" />
     <CheckBoxPreference
         android:defaultValue="false"
-        android:icon="@drawable/ic_display"
-        android:key="hideControls"
-        android:summary="@string/settings_hide_controls_summary"
-        android:title="@string/settings_hide_controls_title" />
-    <CheckBoxPreference
-        android:defaultValue="false"
         android:icon="@drawable/ic_time"
         android:key="hideLastUpdate"
         android:title="@string/settings_hide_last_update_title" />
+    <CheckBoxPreference
+        android:defaultValue="false"
+        android:icon="@drawable/ic_overview"
+        android:key="wholeRatios"
+        android:summary="@string/settings_whole_ratios_summary"
+        android:title="@string/settings_whole_ratios_title" />
   </PreferenceCategory>
 
   <PreferenceCategory android:title="@string/settings_other">

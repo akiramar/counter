@@ -17,7 +17,7 @@ sealed interface CounterRecord {
     /** The year this record counts towards. */
     val year: Int
 
-    /** A single +1 or -1. */
+    /** An amount added or, if it is negative, subtracted at once. Usually +1. */
     data class Click(
         override val counterName: String,
         override val value: Int,

@@ -1,0 +1,5 @@
+* Set an amount and tap Add. Tapping the number no longer counts.
+* See the total, or only this year, month or day.
+* Sum the records by day, month or year.
+* Optionally show ratios in whole numbers, such as 1:2.
+* New red icon.
