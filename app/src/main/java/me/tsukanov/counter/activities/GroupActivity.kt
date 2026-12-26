@@ -45,6 +45,7 @@ class GroupActivity : MenuActivity() {
         // The other fields restore themselves
         if (savedInstanceState == null && group != null) {
             findViewById<EditText>(R.id.group_name).setText(group.name)
+            findViewById<EditText>(R.id.group_note).setText(group.note)
             findViewById<MaterialSwitch>(R.id.group_sum).isChecked = group.showSum
             findViewById<MaterialSwitch>(R.id.group_ratio).isChecked = group.showRatio
         }
@@ -101,6 +102,7 @@ class GroupActivity : MenuActivity() {
                 names,
                 findViewById<MaterialSwitch>(R.id.group_sum).isChecked,
                 findViewById<MaterialSwitch>(R.id.group_ratio).isChecked,
+                findViewById<EditText>(R.id.group_note).text.toString(),
             ),
         )
         finish()

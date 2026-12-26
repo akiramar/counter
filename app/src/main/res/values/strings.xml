@@ -55,7 +55,7 @@
   <string name="settings_hard_summary">Count up and down with the volume keys</string>
   <string name="settings_hide_last_update_title">Hide the last change timestamp</string>
   <string name="settings_whole_ratios_title">Show ratios in whole numbers</string>
-  <string name="settings_whole_ratios_summary">In the overview, 1:2 instead of 0.50</string>
+  <string name="settings_whole_ratios_summary">For groups of two counters, 1:2 instead of 0.50. Larger groups always use whole numbers.</string>
   <string name="settings_other">Other</string>
   <string name="settings_version_title">Version</string>
   <string name="menu_about">About</string>
@@ -100,6 +100,15 @@
   <string name="overview_ratio_legend">Ratios are rounded to small whole numbers, up to 5% from the exact ones.</string>
   <string name="overview_empty">Put counters that belong together into a group to see them by year, add them up and compare them.</string>
   <string name="overview_ungrouped">Not in any group: %s</string>
+  <string name="counter_info">Counter info</string>
+  <string name="group_info">Group info</string>
+  <string name="group_info_named">Info about group %s</string>
+  <string name="note">Note</string>
+  <string name="note_optional">Note (optional)</string>
+  <string name="info_created">Created</string>
+  <string name="info_first_record">First record</string>
+  <string name="info_last_changed">Last changed</string>
+  <string name="info_records">Records</string>
   <string name="group_new">New group</string>
   <string name="group_edit">Edit group</string>
   <string name="group_edit_named">Edit group %s</string>

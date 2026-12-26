@@ -1,0 +1,2 @@
+* Groups of three or more counters show one ratio of all of them, such as 6:7:4.
+* Notes for counters and groups, and Info about when they were created and changed.

@@ -3,6 +3,7 @@ package me.tsukanov.counter.repository
 import android.app.Application
 import android.content.Context
 import me.tsukanov.counter.SharedPrefKeys
+import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.IntegerCounter
@@ -36,7 +37,10 @@ class BackupTest {
         storage.click("P \"č\", 1", 1, DateTime.parse("2026-03-01T10:00:00.000+01:00"))
         storage.click("R", -1)
         storage.writeSummary(CounterRecord.Summary("R", 40, YearMonth(2023, 6), YearMonth(2023, 12)))
-        storage.writeGroup(CounterGroup(null, "Both", listOf("P \"č\", 1", "R"), showSum = false, showRatio = true))
+        storage.writeGroup(
+            CounterGroup(null, "Both", listOf("P \"č\", 1", "R"), showSum = false, showRatio = true, note = "Why"),
+        )
+        storage.writeNote("R", "Two\nlines \"č\"")
         storage.writeGroup(CounterGroup(null, "One", listOf("R"), showSum = true, showRatio = false))
         val edit = prefs.edit()
         SharedPrefKeys.entries.forEach { if (it.isText) edit.putString(it.key, "x") else edit.putBoolean(it.key, true) }
@@ -47,6 +51,7 @@ class BackupTest {
         storage.readAll(false).map { Triple(it.name, it.value, it.lastUpdatedDate) },
         storage.readRecords(),
         storage.readGroups(),
+        storage.readAll(false).map { storage.readDetails(it.name) },
     )
 
     @Test
@@ -130,6 +135,18 @@ class BackupTest {
 
         assertTrue(storage.readRecords().all { it.added == null })
         assertEquals(tables.rows.getValue("records").size, storage.readRecords().size)
+    }
+
+    @Test
+    fun backupsFromBeforeNotesCanBeRestored() {
+        val tables = storage.readTables()
+        val old = tables.rows.mapValues { (_, rows) -> rows.map { it - "note" - "created" } }
+
+        storage.restoreTables(StoredTables(3, old))
+
+        assertTrue(storage.readAll(false).all { storage.readDetails(it.name) == CounterDetails("", null) })
+        assertTrue(storage.readGroups().all { it.note.isEmpty() && it.created == null })
+        assertEquals(tables.rows.getValue("records"), storage.readTables().rows.getValue("records"))
     }
 
     @Test

@@ -44,5 +44,22 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="@string/note_optional">
+
+      <com.google.android.material.textfield.TextInputEditText
+          android:id="@+id/edit_note"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:importantForAutofill="no"
+          android:inputType="textMultiLine|textCapSentences"
+          android:maxLength="1000"
+          android:maxLines="4" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
   </LinearLayout>
 </ScrollView>

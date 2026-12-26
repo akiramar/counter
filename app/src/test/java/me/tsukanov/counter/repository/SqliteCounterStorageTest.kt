@@ -3,6 +3,7 @@ package me.tsukanov.counter.repository
 import android.app.Application
 import android.database.sqlite.SQLiteDatabase
 import me.tsukanov.counter.domain.CountPeriod
+import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.IntegerCounter
@@ -14,6 +15,7 @@ import org.joda.time.LocalDate
 import org.joda.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -182,12 +184,19 @@ class SqliteCounterStorageTest {
         storage.writeGroup(CounterGroup(null, "Pair", listOf("R", "P"), showSum = true, showRatio = false))
 
         val saved = storage.readGroups().single()
-        assertEquals(CounterGroup(saved.id, "Pair", listOf("P", "R"), showSum = true, showRatio = false), saved)
+        val created = saved.created
+        assertNotNull(created)
+        assertEquals(CounterGroup(saved.id, "Pair", listOf("P", "R"), true, false, "", created), saved)
 
-        storage.writeGroup(saved.copy(name = "Other", counterNames = listOf("R", "S"), showRatio = true))
+        storage.writeGroup(
+            saved.copy(name = "Other", counterNames = listOf("R", "S"), showRatio = true, note = " Why \n"),
+        )
         storage.rename("R", "Q")
         storage.delete("S")
-        assertEquals(CounterGroup(saved.id, "Other", listOf("Q"), true, true), storage.readGroups().single())
+        assertEquals(
+            CounterGroup(saved.id, "Other", listOf("Q"), true, true, "Why", created),
+            storage.readGroups().single(),
+        )
 
         storage.deleteGroup(saved.id!!)
         assertTrue(storage.readGroups().isEmpty())
@@ -221,7 +230,25 @@ class SqliteCounterStorageTest {
         assertNull(summary.added)
         assertNull(picked.added)
         assertEquals((live as CounterRecord.Click).at, live.added)
+        assertEquals(CounterDetails("", null), storage.readDetails("P"))
         assertEquals(listOf("P"), storage.readGroups().single().counterNames)
+    }
+
+    @Test
+    fun countersKeepTheirNoteAndTimeOfCreation() {
+        storage.write(IntegerCounter("P", 1))
+        val created = storage.readDetails("P").created
+        assertNotNull(created)
+        assertEquals("", storage.readDetails("P").note)
+
+        storage.writeNote("P", " Two\nlines ")
+        storage.write(IntegerCounter("P", 5))
+        storage.rename("P", "Q")
+        assertEquals(CounterDetails("Two\nlines", created), storage.readDetails("Q"))
+
+        storage.writeNote("Q", " ")
+        assertEquals("", storage.readDetails("Q").note)
+        assertThrows(MissingCounterException::class.java) { storage.readDetails("P") }
     }
 
     @Test

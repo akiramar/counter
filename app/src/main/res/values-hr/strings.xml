@@ -54,7 +54,7 @@
   <string name="settings_hard_summary">Broji gore i dolje tipkama za glasnoću</string>
   <string name="settings_hide_last_update_title">Sakrij vrijeme zadnje promjene</string>
   <string name="settings_whole_ratios_title">Omjeri u cijelim brojevima</string>
-  <string name="settings_whole_ratios_summary">U pregledu 1:2 umjesto 0,50</string>
+  <string name="settings_whole_ratios_summary">Za grupe s dva brojača, 1:2 umjesto 0,50. Veće grupe uvijek koriste cijele brojeve.</string>
   <string name="settings_other">Ostalo</string>
   <string name="settings_version_title">Verzija</string>
   <string name="menu_about">O aplikaciji</string>
@@ -99,6 +99,15 @@
   <string name="overview_ratio_legend">Omjeri su zaokruženi na male cijele brojeve, do 5 % od točnih.</string>
   <string name="overview_empty">Stavi brojače koji idu zajedno u skupinu, pa ćeš ih vidjeti po godinama, zbrojiti i usporediti.</string>
   <string name="overview_ungrouped">Izvan skupina: %s</string>
+  <string name="counter_info">Podaci o brojaču</string>
+  <string name="group_info">Podaci o grupi</string>
+  <string name="group_info_named">Podaci o grupi %s</string>
+  <string name="note">Bilješka</string>
+  <string name="note_optional">Bilješka (nije obavezno)</string>
+  <string name="info_created">Stvoreno</string>
+  <string name="info_first_record">Prvi zapis</string>
+  <string name="info_last_changed">Zadnja promjena</string>
+  <string name="info_records">Broj zapisa</string>
   <string name="group_new">Nova skupina</string>
   <string name="group_edit">Uredi skupinu</string>
   <string name="group_edit_named">Uredi skupinu %s</string>

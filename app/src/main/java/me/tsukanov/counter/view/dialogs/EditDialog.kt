@@ -18,6 +18,7 @@ import me.tsukanov.counter.activities.MainActivity
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.domain.IntegerCounter.Companion.valueCharLimit
 import me.tsukanov.counter.infrastructure.BroadcastHelper
+import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import me.tsukanov.counter.view.CounterFragment
 import me.tsukanov.counter.widget.WidgetCounters
 import org.joda.time.DateTime
@@ -41,6 +42,9 @@ class EditDialog : DialogFragment() {
         val valueFilter = arrayOfNulls<InputFilter>(1)
         valueFilter[0] = LengthFilter(valueCharLimit)
         valueInput.filters = valueFilter
+
+        val noteInput = dialogView.findViewById<EditText>(R.id.edit_note)
+        noteInput.setText(readNote(oldName!!))
 
         val dialog: Dialog =
             AlertDialog.Builder(getActivity())
@@ -76,12 +80,13 @@ class EditDialog : DialogFragment() {
                     val storage = CounterApplication.component!!.localStorage()
 
                     // Overwriting another counter would lose its history
-                    if (!storage!!.rename(oldName!!, newName!!)) {
+                    if (!storage!!.rename(oldName, newName!!)) {
                         Toast.makeText(activity, R.string.toast_name_taken, Toast.LENGTH_LONG).show()
                         return@setPositiveButton
                     }
                     WidgetCounters(requireContext()).rename(oldName, newName)
                     storage.write(IntegerCounter(newName, newValue, DateTime()))
+                    storage.writeNote(newName, noteInput.text.toString())
 
                     BroadcastHelper(requireContext()).sendSelectCounterBroadcast(newName)
                 }
@@ -95,6 +100,13 @@ class EditDialog : DialogFragment() {
         )
 
         return dialog
+    }
+
+    private fun readNote(counterName: String): String = try {
+        CounterApplication.component!!.localStorage()!!.readDetails(counterName).note
+    } catch (e: MissingCounterException) {
+        Log.w(TAG, "The counter was deleted in the meantime", e)
+        ""
     }
 
     companion object {

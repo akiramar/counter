@@ -1,6 +1,7 @@
 package me.tsukanov.counter.repository
 
 import me.tsukanov.counter.domain.CountPeriod
+import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
@@ -34,6 +35,13 @@ interface CounterStorage<T> {
      * recorded as a correction, so the existing history is kept.
      */
     fun write(counter: T)
+
+    /** Retrieves the note and the time of creation of a counter. */
+    @Throws(MissingCounterException::class)
+    fun readDetails(counterIdentifier: Any): CounterDetails
+
+    /** Replaces the note of a counter. An empty one removes it. */
+    fun writeNote(counterIdentifier: Any, note: String)
 
     /** Renames a counter, keeping its records. Returns false if the new name is already taken. */
     fun rename(oldName: String, newName: String): Boolean

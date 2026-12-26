@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
 import me.tsukanov.counter.domain.CountPeriod
+import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.IntegerCounter
@@ -62,7 +63,14 @@ class SqliteCounterStorage(
             val existing = find(counter.name)
             val id =
                 idOf(this, counter.name)
-                    ?: insertOrThrow("counters", null, ContentValues().apply { put("name", counter.name) })
+                    ?: insertOrThrow(
+                        "counters",
+                        null,
+                        ContentValues().apply {
+                            put("name", counter.name)
+                            put("created", DateTime().toString())
+                        },
+                    )
             val difference = counter.value - (existing?.value ?: 0)
             if (difference != 0) {
                 // Only a new counter can have been changed in the past, when it comes from a file
@@ -71,6 +79,23 @@ class SqliteCounterStorage(
             }
         }
         broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
+    }
+
+    @Throws(MissingCounterException::class)
+    override fun readDetails(counterIdentifier: Any): CounterDetails = helper.readableDatabase.rawQuery(
+        "SELECT note, created FROM counters WHERE name = ?",
+        arrayOf(counterIdentifier.toString()),
+    ).use { cursor ->
+        cursor.map { CounterDetails(it.getString(0).orEmpty(), it.getString(1)?.let(DateTime::parse)) }
+    }.firstOrNull() ?: throw MissingCounterException("Unable find counter: $counterIdentifier")
+
+    override fun writeNote(counterIdentifier: Any, note: String) {
+        helper.writableDatabase.update(
+            "counters",
+            ContentValues().apply { put("note", note.trim().ifEmpty { null }) },
+            "name = ?",
+            arrayOf(counterIdentifier.toString()),
+        )
     }
 
     override fun rename(oldName: String, newName: String): Boolean {
@@ -171,11 +196,22 @@ class SqliteCounterStorage(
                 "SELECT m.group_id, c.name FROM group_members m JOIN counters c ON c.id = m.counter_id ORDER BY c.name",
                 null,
             ).use { cursor -> cursor.map { it.getLong(0) to it.getString(1) } }.groupBy({ it.first }, { it.second })
-        return db.rawQuery("SELECT id, name, show_sum, show_ratio FROM counter_groups ORDER BY name, id", null)
+        return db.rawQuery(
+            "SELECT id, name, show_sum, show_ratio, note, created FROM counter_groups ORDER BY name, id",
+            null,
+        )
             .use { cursor ->
                 cursor.map {
                     val id = it.getLong(0)
-                    CounterGroup(id, it.getString(1), members[id].orEmpty(), it.getInt(2) != 0, it.getInt(3) != 0)
+                    CounterGroup(
+                        id,
+                        it.getString(1),
+                        members[id].orEmpty(),
+                        it.getInt(2) != 0,
+                        it.getInt(3) != 0,
+                        it.getString(4).orEmpty(),
+                        it.getString(5)?.let(DateTime::parse),
+                    )
                 }
             }
     }
@@ -187,6 +223,10 @@ class SqliteCounterStorage(
                     put("name", group.name)
                     put("show_sum", group.showSum)
                     put("show_ratio", group.showRatio)
+                    put("note", group.note.trim().ifEmpty { null })
+                    if (group.id == null) {
+                        put("created", DateTime().toString())
+                    }
                 }
             val id = group.id ?: insertOrThrow("counter_groups", null, values)
             if (group.id != null) {
@@ -260,6 +300,7 @@ class SqliteCounterStorage(
             // Anything that can't be read must not replace what is stored
             readAll(false)
             readRecords()
+            readAll(false).forEach { readDetails(it.name) }
             readGroups()
         }
         broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
@@ -386,6 +427,7 @@ class SqliteCounterStorage(
             )
             db.execSQL("CREATE INDEX records_by_counter ON records (counter_id)")
             createGroups(db)
+            addDetails(db)
         }
 
         private fun createGroups(db: SQLiteDatabase) {
@@ -410,6 +452,13 @@ class SqliteCounterStorage(
             )
         }
 
+        private fun addDetails(db: SQLiteDatabase) {
+            for (table in listOf("counters", "counter_groups")) {
+                db.execSQL("ALTER TABLE $table ADD COLUMN note TEXT")
+                db.execSQL("ALTER TABLE $table ADD COLUMN created TEXT")
+            }
+        }
+
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
             if (oldVersion < 2) {
                 createGroups(db)
@@ -419,11 +468,14 @@ class SqliteCounterStorage(
                 // Picked and imported times have no milliseconds. The others are from the moment of the click.
                 db.execSQL("UPDATE records SET added = at WHERE at NOT LIKE '%.000%'")
             }
+            if (oldVersion < 4) {
+                addDetails(db)
+            }
         }
     }
 
     private companion object {
-        const val SCHEMA = 3
+        const val SCHEMA = 4
         const val KIND_CLICK = "click"
         const val KIND_CORRECTION = "correction"
         const val KIND_SUMMARY = "summary"

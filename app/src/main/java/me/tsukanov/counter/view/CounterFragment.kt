@@ -36,6 +36,7 @@ import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import me.tsukanov.counter.view.dialogs.DeleteDialog
 import me.tsukanov.counter.view.dialogs.EditDialog
+import me.tsukanov.counter.view.dialogs.InfoDialog
 import org.apache.commons.text.StringSubstitutor
 import org.joda.time.DateTime
 import org.joda.time.LocalDate
@@ -265,6 +266,11 @@ class CounterFragment : Fragment() {
 
             R.id.menu_edit -> {
                 showEditDialog()
+                return true
+            }
+
+            R.id.menu_info -> {
+                InfoDialog.forCounter(counter!!.name).show(parentFragmentManager, InfoDialog.TAG)
                 return true
             }
 

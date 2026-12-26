@@ -62,7 +62,10 @@ class AddDialog : DialogFragment() {
                     } else {
                         value = CounterFragment.DEFAULT_VALUE
                     }
-                    addCounter(IntegerCounter(name, value))
+                    addCounter(
+                        IntegerCounter(name, value),
+                        dialogView.findViewById<EditText>(R.id.edit_note).text.toString(),
+                    )
                 }
                 .setNegativeButton(resources.getText(R.string.dialog_button_cancel), null)
                 .create()
@@ -76,13 +79,14 @@ class AddDialog : DialogFragment() {
         return dialog
     }
 
-    private fun addCounter(counter: IntegerCounter) {
+    private fun addCounter(counter: IntegerCounter, note: String) {
         val storage = CounterApplication.component!!.localStorage()!!
         if (storage.readAll(false).any { it!!.name == counter.name }) {
             Toast.makeText(requireContext(), R.string.toast_name_taken, Toast.LENGTH_LONG).show()
             return
         }
         storage.write(counter)
+        storage.writeNote(counter.name, note)
         BroadcastHelper(requireContext()).sendSelectCounterBroadcast(counter.name)
     }
 

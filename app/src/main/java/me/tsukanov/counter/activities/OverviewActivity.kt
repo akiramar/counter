@@ -25,6 +25,7 @@ import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.WholeRatio
 import me.tsukanov.counter.domain.YearlyOverview
 import me.tsukanov.counter.view.Themes
+import me.tsukanov.counter.view.dialogs.InfoDialog
 import me.tsukanov.counter.view.dialogs.SummaryDialog
 import org.joda.time.LocalDate
 import java.text.NumberFormat
@@ -122,7 +123,8 @@ class OverviewActivity : MenuActivity() {
         show(R.id.overviewUngrouped, groups.isNotEmpty() && ungrouped.isNotEmpty())
         show(R.id.overviewEmpty, !byCounter && groups.isEmpty())
         show(R.id.overviewAddGroup, !byCounter)
-        val showsWholeRatio = isRatioWhole() && groups.any { it.showRatio && it.counterNames.size > 1 }
+        val showsWholeRatio =
+            groups.any { it.showRatio && it.counterNames.size > if (isRatioWhole()) 1 else 2 }
         show(R.id.overviewRatioLegend, showsWholeRatio)
         show(R.id.overviewLegend, container.childCount > 0)
     }
@@ -136,6 +138,10 @@ class OverviewActivity : MenuActivity() {
         val overview = YearlyOverview.of(listOf(name), records, LocalDate.now())
         // The title already names the counter
         val view = addTable(container, name, overview, target, headers = listOf(getString(R.string.overview_total)))
+        view.findViewById<View>(R.id.groupInfo).apply {
+            contentDescription = "${getString(R.string.counter_info)}: $name"
+            setOnClickListener { InfoDialog.forCounter(name).show(supportFragmentManager, InfoDialog.TAG) }
+        }
         view.findViewById<View>(R.id.groupEdit).visibility = View.GONE
     }
 
@@ -151,6 +157,10 @@ class OverviewActivity : MenuActivity() {
                 showSum = group.showSum && severalCounters,
                 showRatio = group.showRatio && severalCounters,
             )
+        view.findViewById<View>(R.id.groupInfo).apply {
+            contentDescription = getString(R.string.group_info_named, group.name)
+            setOnClickListener { InfoDialog.forGroup(group.id!!).show(supportFragmentManager, InfoDialog.TAG) }
+        }
         view.findViewById<View>(R.id.groupEdit).apply {
             contentDescription = getString(R.string.group_edit_named, group.name)
             setOnClickListener { editGroup(group.id) }
@@ -190,7 +200,7 @@ class OverviewActivity : MenuActivity() {
             row.addView(text(getString(R.string.overview_sum), bold = true))
         }
         if (showRatio) {
-            names.drop(1).forEach { row.addView(text("${names[0]} : $it", bold = true)) }
+            row.addView(text(names.joinToString(" : "), bold = true))
         }
         table.addView(row)
     }
@@ -215,9 +225,7 @@ class OverviewActivity : MenuActivity() {
             view.addView(number(row.sum))
         }
         if (showRatio) {
-            for (index in 1 until row.cells.size) {
-                view.addView(text(row.ratioToFirst(index)?.let(::formatRatio) ?: NOTHING))
-            }
+            view.addView(text(formatRatio(row)))
         }
         table.addView(view)
     }
@@ -239,9 +247,14 @@ class OverviewActivity : MenuActivity() {
     private fun isRatioWhole(): Boolean =
         PreferenceManager.getDefaultSharedPreferences(this).getBoolean(SharedPrefKeys.WHOLE_RATIOS.key, false)
 
-    private fun formatRatio(ratio: Double): String {
-        val whole = if (isRatioWhole()) WholeRatio.of(ratio) else null
-        return whole?.toString() ?: decimals(2).format(ratio)
+    /** A decimal number can compare only two counters, so more of them are always shown in whole numbers. */
+    private fun formatRatio(row: YearlyOverview.Row): String {
+        val whole = WholeRatio.of(row.cells.map { it?.total })
+        if (row.cells.size > 2) {
+            return whole?.toString() ?: NOTHING
+        }
+        val ratio = row.ratioToFirst(1) ?: return NOTHING
+        return whole?.takeIf { isRatioWhole() }?.toString() ?: decimals(2).format(ratio)
     }
 
     private fun decimals(digits: Int): NumberFormat = NumberFormat.getNumberInstance().apply {

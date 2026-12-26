@@ -23,4 +23,11 @@
     android:title="@string/menu_reset"
     app:showAsAction="always" />
 
+  <item
+    android:id="@+id/menu_info"
+    android:icon="@drawable/ic_about"
+    android:orderInCategory="5"
+    android:title="@string/counter_info"
+    app:showAsAction="never" />
+
 </menu>
