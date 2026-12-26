@@ -216,6 +216,11 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
+        R.id.menu_about -> {
+            startActivity(Intent(this, AboutActivity::class.java))
+            true
+        }
+
         else -> super.onOptionsItemSelected(item)
     }
 

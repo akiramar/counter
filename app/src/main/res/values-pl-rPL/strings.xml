@@ -48,14 +48,6 @@
   <string name="settings_version_title">Wersja</string>
   <string name="settings_reset_all_title">Zresetuj wszystkie liczniki</string>
   <string name="settings_wipe_title">Usuń wszystkie liczniki</string>
-  <string name="settings_export_title">Eksportuj liczniki</string>
-  <string name="settings_export_summary">Eksportuj wszystkie liczniki w formacie CSV</string>
-  <string name="settings_import_title">Importuj liczniki</string>
-  <string name="settings_import_summary">Dodaj liczniki z wyeksportowanego pliku CSV</string>
-  <string name="settings_tip_title">Kup mi kawę</string>
-  <string name="settings_tip_summary">Wspomóż twórcę tej aplikacji</string>
-  <string name="settings_homepage_title">Strona główna</string>
-  <string name="settings_homepage_summary">Informacje o aplikacji i kod źródłowy</string>
   <string name="settings_wipe_confirmation">Czy na pewno chcesz usunąć wszystkie liczniki?</string>
   <string name="settings_wipe_confirmation_yes">Usuń wszystkie</string>
   <string name="settings_reset_all_confirmation">Czy na pewno chcesz zresetować wszystkie liczniki?</string>

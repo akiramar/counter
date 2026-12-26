@@ -48,14 +48,6 @@
   <string name="settings_version_title">Verzió</string>
   <string name="settings_reset_all_title">Összes számláló visszaállítása</string>
   <string name="settings_wipe_title">Összes számláló eltávolítása</string>
-  <string name="settings_export_title">Számlálók exportálása</string>
-  <string name="settings_export_summary">Összes számláló exportálása CSV formátumban</string>
-  <string name="settings_import_title">Számlálók importálása</string>
-  <string name="settings_import_summary">Számlálók hozzáadása egy exportált CSV-fájlból</string>
-  <string name="settings_tip_title">Hívjon meg egy kávéra</string>
-  <string name="settings_tip_summary">Támogassa az alkalmazás készítőjét</string>
-  <string name="settings_homepage_title">Honlap</string>
-  <string name="settings_homepage_summary">Alkalmazásinformációk és forráskód</string>
   <string name="settings_wipe_confirmation">Biztosan el szeretné távolítani az összes számlálót?</string>
   <string name="settings_wipe_confirmation_yes">Összes eltávolítása</string>
   <string name="settings_reset_all_confirmation">Biztosan vissza szeretné állítani az összes számlálót?</string>

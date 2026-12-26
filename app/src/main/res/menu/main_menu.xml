@@ -16,4 +16,11 @@
     android:title="@string/menu_settings"
     app:showAsAction="never" />
 
+  <item
+    android:id="@+id/menu_about"
+    android:icon="@drawable/ic_info"
+    android:orderInCategory="11"
+    android:title="@string/menu_about"
+    app:showAsAction="never" />
+
 </menu>

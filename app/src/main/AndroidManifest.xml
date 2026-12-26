@@ -54,6 +54,11 @@
         android:name=".activities.SettingsActivity"
         android:label="@string/settings_title" />
 
+    <activity
+        android:name=".activities.AboutActivity"
+        android:label="@string/menu_about"
+        android:parentActivityName=".activities.MainActivity" />
+
     <receiver
         android:name=".widget.CounterWidget"
         android:exported="true"

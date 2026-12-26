@@ -57,18 +57,30 @@
   <string name="settings_hide_last_update_title">Hide the last change timestamp</string>
   <string name="settings_other">Other</string>
   <string name="settings_version_title">Version</string>
+  <string name="menu_about">About</string>
+  <string name="about_details">Authors, license and privacy</string>
+  <string name="about_text">A tally counter that remembers when every click was made.\n\nMade by akiramar. <a href="https://github.com/akiramar/counter/tree/counter-plus">Source code</a>\n\nThis is a modified version of Counter by gentlecat and its contributors. It isn\'t an official version of that app. <a href="https://github.com/gentlecat/counter">Original app</a>\n\nBoth are available under the Apache License 2.0.\n\nThe app doesn\'t collect any information. Your data stays on this device, unless you export it or your device backs it up.</string>
+  <string name="about_license">License</string>
   <string name="settings_reset_all_title">Reset all counters</string>
   <string name="settings_wipe_title">Remove all counters</string>
-  <string name="settings_export_title">Export counters</string>
-  <string name="settings_export_summary">Export all counters in CSV format</string>
   <string name="settings_export_records_title">Export clicks</string>
   <string name="settings_export_records_summary">Save a CSV file with a row for every click</string>
-  <string name="settings_import_title">Import counters</string>
-  <string name="settings_import_summary">Add counters from an exported CSV file</string>
-  <string name="settings_tip_title">Buy me a coffee</string>
-  <string name="settings_tip_summary">Support the creator of this app</string>
-  <string name="settings_homepage_title">Homepage</string>
-  <string name="settings_homepage_summary">App info and the source code</string>
+  <string name="settings_backup_title">Backup</string>
+  <string name="settings_backup_summary">Save everything to a file: counters, records, groups and settings</string>
+  <string name="settings_restore_title">Restore</string>
+  <string name="settings_restore_summary">Restore everything from a backup, or add counters exported from the original Counter</string>
+  <string name="backup_contents">counters: %1$d, records: %2$d, groups: %3$d</string>
+  <string name="restore_confirmation">Backup from %1$s (%2$s).\n\nEverything that is in the app now, including the settings, will be replaced by it. This can\'t be undone.</string>
+  <string name="restore_confirmation_yes">Replace everything</string>
+  <string name="restore_failed">This file can\'t be restored. Nothing was changed.</string>
+  <string name="restore_newer">This backup was made by a newer version of the app. Update the app first. Nothing was changed.</string>
+  <string name="toast_backup_saved">Backup saved (%s)</string>
+  <string name="toast_backup_failed">The backup couldn\'t be saved.</string>
+  <string name="toast_restored">Restored (%s)</string>
+  <string name="settings_tip_original_title">Buy the original author a coffee</string>
+  <string name="settings_tip_original_summary">Goes to gentlecat, who made Counter, the app this one is based on</string>
+  <string name="settings_tip_fork_title">Buy me a coffee</string>
+  <string name="settings_tip_fork_summary">Goes to akiramar, who added click times, the yearly overview, groups and backup</string>
   <string name="settings_wipe_confirmation">Do you really want to remove all counters? All records will be deleted too.</string>
   <string name="settings_wipe_confirmation_yes">Remove all</string>
   <string name="settings_reset_all_confirmation">Do you really want to reset all counters?</string>
@@ -133,7 +145,7 @@
   <string name="import_summary_kept">Kept current: %d</string>
   <string name="import_summary_yearly">Yearly totals imported: %d</string>
   <string name="import_summary_invalid">Rows that couldn\'t be read: %d</string>
-  <string name="import_nothing_found">No counters found in this file.</string>
+  <string name="import_nothing_found">No counters found in this file. Pick a backup, or a file exported from the original Counter.</string>
 
   <!-- Home screen widget -->
   <string name="widget_description">Count from your home screen</string>

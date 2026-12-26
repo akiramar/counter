@@ -48,14 +48,6 @@
   <string name="settings_version_title">Phiên bản</string>
   <string name="settings_reset_all_title">Đặt lại tất cả bộ đếm</string>
   <string name="settings_wipe_title">Xóa tất cả bộ đếm</string>
-  <string name="settings_export_title">Xuất bộ đếm</string>
-  <string name="settings_export_summary">Xuất tất cả bộ đếm sang định dạng CSV</string>
-  <string name="settings_import_title">Nhập bộ đếm</string>
-  <string name="settings_import_summary">Thêm bộ đếm từ tệp CSV đã xuất</string>
-  <string name="settings_tip_title">Mời tôi một ly cà phê</string>
-  <string name="settings_tip_summary">Ủng hộ người tạo ứng dụng này</string>
-  <string name="settings_homepage_title">Trang chủ</string>
-  <string name="settings_homepage_summary">Thông tin ứng dụng và mã nguồn</string>
   <string name="settings_wipe_confirmation">Bạn có chắc muốn xóa tất cả bộ đếm?</string>
   <string name="settings_wipe_confirmation_yes">Xóa tất cả</string>
   <string name="settings_reset_all_confirmation">Bạn có chắc muốn đặt lại tất cả bộ đếm?</string>

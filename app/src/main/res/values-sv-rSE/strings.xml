@@ -48,14 +48,6 @@
   <string name="settings_version_title">Version</string>
   <string name="settings_reset_all_title">Återställ alla räknare</string>
   <string name="settings_wipe_title">Ta bort alla räknare</string>
-  <string name="settings_export_title">Exportera räknare</string>
-  <string name="settings_export_summary">Exportera alla räknare i CSV-format</string>
-  <string name="settings_import_title">Importera räknare</string>
-  <string name="settings_import_summary">Lägg till räknare från en exporterad CSV-fil</string>
-  <string name="settings_tip_title">Köp mig ett kaffe</string>
-  <string name="settings_tip_summary">Stöd skaparen av denna app</string>
-  <string name="settings_homepage_title">Hemsida</string>
-  <string name="settings_homepage_summary">Appinformation och källkoden</string>
   <string name="settings_wipe_confirmation">Vill du verkligen ta bort alla räknare?</string>
   <string name="settings_wipe_confirmation_yes">Ta bort alla</string>
   <string name="settings_reset_all_confirmation">Vill du verkligen återställa alla räknare?</string>

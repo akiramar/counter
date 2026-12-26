@@ -48,14 +48,6 @@
   <string name="settings_version_title">버전</string>
   <string name="settings_reset_all_title">모든 카운터 초기화</string>
   <string name="settings_wipe_title">모든 카운터 삭제</string>
-  <string name="settings_export_title">카운터 내보내기</string>
-  <string name="settings_export_summary">모든 카운터를 CSV 형식으로 내보내기</string>
-  <string name="settings_import_title">카운터 가져오기</string>
-  <string name="settings_import_summary">내보낸 CSV 파일에서 카운터 추가</string>
-  <string name="settings_tip_title">커피 한 잔 사 주기</string>
-  <string name="settings_tip_summary">앱 제작자 후원하기</string>
-  <string name="settings_homepage_title">홈페이지</string>
-  <string name="settings_homepage_summary">앱 정보와 소스 코드</string>
   <string name="settings_wipe_confirmation">모든 카운터를 삭제할까요?</string>
   <string name="settings_wipe_confirmation_yes">모두 삭제</string>
   <string name="settings_reset_all_confirmation">모든 카운터를 초기화할까요?</string>

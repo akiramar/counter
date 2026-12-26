@@ -55,6 +55,7 @@ class OverviewActivity : AppCompatActivity() {
             if (isChecked) {
                 prefs.edit { putBoolean(SharedPrefKeys.OVERVIEW_BY_COUNTER.key, checkedId == R.id.overviewByCounter) }
                 showOverview()
+                invalidateOptionsMenu()
             }
         }
         supportFragmentManager.setFragmentResultListener(SummaryDialog.RESULT_SAVED, this) { _, _ -> showOverview() }
@@ -67,6 +68,8 @@ class OverviewActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.overview_menu, menu)
+        // Yearly totals belong to a counter, not to a group
+        menu.findItem(R.id.menu_add_summary).isVisible = isByCounter()
         return true
     }
 
@@ -77,6 +80,9 @@ class OverviewActivity : AppCompatActivity() {
         }
         return super.onOptionsItemSelected(item)
     }
+
+    private fun isByCounter(): Boolean =
+        findViewById<MaterialButtonToggleGroup>(R.id.overviewToggle).checkedButtonId == R.id.overviewByCounter
 
     private fun editGroup(id: Long?) {
         val intent = Intent(this, GroupActivity::class.java)
@@ -98,8 +104,7 @@ class OverviewActivity : AppCompatActivity() {
         val storage = CounterApplication.component!!.localStorage()!!
         val records = storage.readRecords()
         val names = storage.readAll(false).map { it!!.name }
-        val toggle = findViewById<MaterialButtonToggleGroup>(R.id.overviewToggle)
-        val byCounter = toggle.checkedButtonId == R.id.overviewByCounter
+        val byCounter = isByCounter()
         val groups = if (byCounter) emptyList() else storage.readGroups()
 
         val container = findViewById<LinearLayout>(R.id.overviewGroups)

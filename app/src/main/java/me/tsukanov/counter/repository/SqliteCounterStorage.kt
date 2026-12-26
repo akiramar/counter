@@ -205,7 +205,68 @@ class SqliteCounterStorage(
         broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
     }
 
-    override fun toCsv(): String = CounterCsv.write(readAll(false))
+    override fun readTables(): StoredTables = helper.writableDatabase.transaction {
+        StoredTables(
+            SCHEMA,
+            tableNames(this).associateWith { table ->
+                rawQuery("SELECT * FROM $table ORDER BY rowid", null).use { cursor ->
+                    cursor.map { row ->
+                        (0 until row.columnCount).associate { row.getColumnName(it) to value(row, it) }
+                    }
+                }
+            },
+        )
+    }
+
+    override fun restoreTables(tables: StoredTables) {
+        if (tables.schema > SCHEMA) {
+            throw NewerBackupException()
+        }
+        require("counters" in tables.rows && "records" in tables.rows) { "The backup has no counters" }
+        helper.writableDatabase.transaction {
+            // Rows can refer to ones that come later
+            execSQL("PRAGMA defer_foreign_keys = ON")
+            val names = tableNames(this)
+            names.forEach { delete(it, null, null) }
+            for (table in names) {
+                // Backups from older versions don't have all columns; the missing ones get their defaults
+                val columns = rawQuery("PRAGMA table_info($table)", null).use { c -> c.map { it.getString(1) } }
+                for (row in tables.rows[table].orEmpty()) {
+                    val values = ContentValues()
+                    columns.filter { it in row }.forEach { put(values, it, row[it]) }
+                    insertOrThrow(table, null, values)
+                }
+            }
+            val orphans = rawQuery("PRAGMA foreign_key_check", null).use { it.count }
+            require(orphans == 0) { "$orphans rows refer to missing ones" }
+            // Anything that can't be read must not replace what is stored
+            readAll(false)
+            readRecords()
+            readGroups()
+        }
+        broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
+    }
+
+    private fun tableNames(db: SQLiteDatabase): List<String> = db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'android_metadata'",
+        null,
+    ).use { cursor -> cursor.map { it.getString(0) } }
+
+    private fun value(cursor: Cursor, column: Int): Any? = when (cursor.getType(column)) {
+        Cursor.FIELD_TYPE_NULL -> null
+        Cursor.FIELD_TYPE_INTEGER -> cursor.getLong(column)
+        Cursor.FIELD_TYPE_FLOAT -> cursor.getDouble(column)
+        else -> cursor.getString(column)
+    }
+
+    private fun put(values: ContentValues, column: String, value: Any?) = when (value) {
+        null -> values.putNull(column)
+        is Int -> values.put(column, value)
+        is Long -> values.put(column, value)
+        is Double -> values.put(column, value)
+        is String -> values.put(column, value)
+        else -> throw IllegalArgumentException("Unexpected value of $column")
+    }
 
     private fun find(name: String): IntegerCounter? = query("WHERE c.name = ?", arrayOf(name)).firstOrNull()
 
@@ -284,7 +345,7 @@ class SqliteCounterStorage(
         return result
     }
 
-    private class Helper(context: Context) : SQLiteOpenHelper(context, "records.db", null, 3) {
+    private class Helper(context: Context) : SQLiteOpenHelper(context, "records.db", null, SCHEMA) {
         override fun onConfigure(db: SQLiteDatabase) {
             db.setForeignKeyConstraintsEnabled(true)
         }
@@ -344,6 +405,7 @@ class SqliteCounterStorage(
     }
 
     private companion object {
+        const val SCHEMA = 3
         const val KIND_CLICK = "click"
         const val KIND_CORRECTION = "correction"
         const val KIND_SUMMARY = "summary"

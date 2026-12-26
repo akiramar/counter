@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <Preference
+      android:icon="@drawable/ic_tip"
+      android:key="tipOriginalAuthor"
+      android:summary="@string/settings_tip_original_summary"
+      android:title="@string/settings_tip_original_title" />
+  <Preference
+      android:icon="@drawable/ic_tip"
+      android:key="tipForkAuthor"
+      android:summary="@string/settings_tip_fork_summary"
+      android:title="@string/settings_tip_fork_title" />
+  <Preference
+      android:enabled="false"
+      android:icon="@drawable/ic_info"
+      android:key="version"
+      android:summary="@string/unknown_version"
+      android:title="@string/settings_version_title" />
+  <Preference
+      android:icon="@drawable/ic_about"
+      android:key="details"
+      android:title="@string/about_details" />
+
+</PreferenceScreen>

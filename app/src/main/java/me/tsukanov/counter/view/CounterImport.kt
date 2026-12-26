@@ -2,6 +2,7 @@ package me.tsukanov.counter.view
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.DialogInterface
 import android.net.Uri
 import android.util.Log
@@ -12,6 +13,7 @@ import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.repository.CounterCsv
 import me.tsukanov.counter.repository.ImportPlan
+import me.tsukanov.counter.repository.ParsedCsv
 import me.tsukanov.counter.repository.YearlyCounters
 import org.joda.time.DateTime
 import org.joda.time.YearMonth
@@ -30,44 +32,31 @@ class CounterImport(
         Thread {
             val csv =
                 try {
-                    readText(uri)
+                    readText(activity, uri, MAX_FILE_CHARS)
                 } catch (e: Exception) {
                     Log.e(TAG, "Unable to read $uri", e)
                     null
                 }
             activity.runOnUiThread {
                 if (!activity.isFinishing && !activity.isDestroyed) {
-                    onRead(csv)
+                    if (csv == null) {
+                        Toast.makeText(activity, R.string.toast_unable_to_import, Toast.LENGTH_SHORT).show()
+                    } else {
+                        importText(csv)
+                    }
                 }
             }
         }.start()
     }
 
-    private fun readText(uri: Uri): String {
-        val stream = activity.contentResolver.openInputStream(uri) ?: throw IOException("No content at $uri")
-        stream.bufferedReader().use { reader ->
-            val text = StringBuilder()
-            val buffer = CharArray(8192)
-            while (true) {
-                val count = reader.read(buffer)
-                if (count < 0) {
-                    return text.toString()
-                }
-                text.appendRange(buffer, 0, count)
-                if (text.length > MAX_FILE_CHARS) {
-                    throw IOException("File is too large to be a counter export")
-                }
+    fun importText(csv: String) {
+        val parsed =
+            try {
+                CounterCsv.read(csv)
+            } catch (e: Exception) {
+                Log.e(TAG, "Not a CSV file", e)
+                ParsedCsv(emptyList(), 0)
             }
-        }
-    }
-
-    private fun onRead(csv: String?) {
-        if (csv == null) {
-            Toast.makeText(activity, R.string.toast_unable_to_import, Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val parsed = CounterCsv.read(csv)
         if (parsed.counters.isEmpty()) {
             showSummary(listOf(activity.getString(R.string.import_nothing_found)), parsed.invalidRows)
             return
@@ -178,16 +167,24 @@ class CounterImport(
     companion object {
         private val TAG: String = CounterImport::class.java.simpleName
 
-        /** MIME types that providers use for CSV files. */
-        val CSV_MIME_TYPES: Array<String> =
-            arrayOf(
-                "text/csv",
-                "text/comma-separated-values",
-                "application/csv",
-                "application/vnd.ms-excel",
-                "text/plain",
-            )
-
         private const val MAX_FILE_CHARS = 1_000_000
+
+        fun readText(context: Context, uri: Uri, maxChars: Int): String {
+            val stream = context.contentResolver.openInputStream(uri) ?: throw IOException("No content at $uri")
+            stream.bufferedReader().use { reader ->
+                val text = StringBuilder()
+                val buffer = CharArray(8192)
+                while (true) {
+                    val count = reader.read(buffer)
+                    if (count < 0) {
+                        return text.toString()
+                    }
+                    text.appendRange(buffer, 0, count)
+                    if (text.length > maxChars) {
+                        throw IOException("The file is too large")
+                    }
+                }
+            }
+        }
     }
 }

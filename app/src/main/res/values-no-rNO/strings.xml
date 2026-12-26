@@ -48,14 +48,6 @@
   <string name="settings_version_title">Versjon</string>
   <string name="settings_reset_all_title">Tilbakestill alle tellere</string>
   <string name="settings_wipe_title">Slett alle tellerne</string>
-  <string name="settings_export_title">Eksporter tellere</string>
-  <string name="settings_export_summary">Eksporter alle tellere i CSV-format</string>
-  <string name="settings_import_title">Importer tellere</string>
-  <string name="settings_import_summary">Legg til tellere fra en eksportert CSV-fil</string>
-  <string name="settings_tip_title">Kjøp meg en kaffe</string>
-  <string name="settings_tip_summary">Støtt utvikleren av denne appen</string>
-  <string name="settings_homepage_title">Hjemmeside</string>
-  <string name="settings_homepage_summary">App-informasjon og kildekode</string>
   <string name="settings_wipe_confirmation">Har du virkelig lyst til å slette alle tellerne?</string>
   <string name="settings_wipe_confirmation_yes">Slett alle</string>
   <string name="settings_reset_all_confirmation">Vil du virkelig tilbakestille alle tellerne?</string>

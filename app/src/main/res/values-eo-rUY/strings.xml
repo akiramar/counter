@@ -48,14 +48,6 @@
   <string name="settings_version_title">Versio</string>
   <string name="settings_reset_all_title">Restarigi ĉiujn nombrilojn</string>
   <string name="settings_wipe_title">Forigi ĉiujn nombrilojn</string>
-  <string name="settings_export_title">Elporti nombrilojn</string>
-  <string name="settings_export_summary">Elporti ĉiujn nombrilojn en CSV formato</string>
-  <string name="settings_import_title">Enporti nombrilojn</string>
-  <string name="settings_import_summary">Aldoni nombrilojn el elportita CSV-dosiero</string>
-  <string name="settings_tip_title">Aĉetu al mi kafon</string>
-  <string name="settings_tip_summary">Subtenu la kreinton de ĉi tiu aplikaĵo</string>
-  <string name="settings_homepage_title">Hejmpaĝo</string>
-  <string name="settings_homepage_summary">Informoj pri la aplikaĵo kaj la fontkodo</string>
   <string name="settings_wipe_confirmation">Ĉu vi certe volas forigi ĉiujn nombrilojn?</string>
   <string name="settings_wipe_confirmation_yes">Forigi ĉiujn</string>
   <string name="settings_reset_all_confirmation">Ĉu vi certe volas restarigi ĉiujn nombrilojn?</string>

@@ -48,14 +48,6 @@
   <string name="settings_version_title">גרסה</string>
   <string name="settings_reset_all_title">איפוס כל המונים</string>
   <string name="settings_wipe_title">הסרת כל המונים</string>
-  <string name="settings_export_title">ייצוא מונים</string>
-  <string name="settings_export_summary">ייצוא כל המונים בפורמט CSV</string>
-  <string name="settings_import_title">ייבוא מונים</string>
-  <string name="settings_import_summary">הוספת מונים מקובץ CSV שיוצא</string>
-  <string name="settings_tip_title">קנו לי קפה</string>
-  <string name="settings_tip_summary">תמיכה ביוצר האפליקציה</string>
-  <string name="settings_homepage_title">דף הבית</string>
-  <string name="settings_homepage_summary">מידע על האפליקציה וקוד המקור</string>
   <string name="settings_wipe_confirmation">להסיר את כל המונים?</string>
   <string name="settings_wipe_confirmation_yes">הסרת הכול</string>
   <string name="settings_reset_all_confirmation">לאפס את כל המונים?</string>

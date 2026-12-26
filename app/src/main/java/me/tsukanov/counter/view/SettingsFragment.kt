@@ -2,10 +2,7 @@ package me.tsukanov.counter.view
 
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.DialogInterface
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -17,23 +14,27 @@ import androidx.preference.PreferenceManager
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
-import me.tsukanov.counter.activities.MainActivity
 import me.tsukanov.counter.view.Themes.Companion.getCurrent
-import org.apache.commons.lang3.StringUtils
-import java.io.IOException
 
 class SettingsFragment : PreferenceFragmentCompat() {
-    private val importFilePicker =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-            if (uri != null) {
-                CounterImport(requireActivity()).start(uri)
-            }
-        }
-
     private val recordsFilePicker =
         registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
             if (uri != null) {
                 RecordsExport(requireActivity()).start(uri)
+            }
+        }
+
+    private val backupFilePicker =
+        registerForActivityResult(ActivityResultContracts.CreateDocument(BackupFile.MIME_TYPE)) { uri: Uri? ->
+            if (uri != null) {
+                BackupFile(requireActivity()).save(uri)
+            }
+        }
+
+    private val restoreFilePicker =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+            if (uri != null) {
+                BackupFile(requireActivity()).restore(uri)
             }
         }
 
@@ -48,9 +49,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
                     resources.getString(getCurrent(sharedPrefs).labelId),
                 )
 
-            findPreference<Preference>(KEY_VERSION)!!.summary =
-                appVersion
-
             findPreference<Preference>(KEY_RESET_COUNTERS)!!.onPreferenceClickListener =
                 Preference.OnPreferenceClickListener { p: Preference? ->
                     showResetAllDialog()
@@ -58,98 +56,36 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 }
             findPreference<Preference>(KEY_REMOVE_COUNTERS)!!.onPreferenceClickListener =
                 onRemoveCountersClickListener
-            findPreference<Preference>(KEY_EXPORT_COUNTERS)!!.onPreferenceClickListener =
-                onExportClickListener
-            findPreference<Preference>(KEY_EXPORT_RECORDS)!!.onPreferenceClickListener =
-                Preference.OnPreferenceClickListener { p: Preference? ->
-                    try {
-                        recordsFilePicker.launch(RecordsExport.fileName())
-                    } catch (e: ActivityNotFoundException) {
-                        Log.e(TAG, "No app to save a file with", e)
-                        Toast.makeText(activity, R.string.toast_unable_to_export, Toast.LENGTH_SHORT).show()
-                    }
-                    true
-                }
-            findPreference<Preference>(KEY_IMPORT_COUNTERS)!!.onPreferenceClickListener =
-                Preference.OnPreferenceClickListener { p: Preference? ->
-                    try {
-                        importFilePicker.launch(CounterImport.CSV_MIME_TYPES)
-                    } catch (e: ActivityNotFoundException) {
-                        Log.e(TAG, "No app to pick a file with", e)
-                        Toast.makeText(activity, R.string.toast_unable_to_import, Toast.LENGTH_SHORT).show()
-                    }
-                    true
-                }
-
-            findPreference<Preference>(KEY_HOMEPAGE)!!.onPreferenceClickListener =
-                Preference.OnPreferenceClickListener { p: Preference? ->
-                    startActivity(
-                        Intent(
-                            Intent.ACTION_VIEW,
-                            Uri.parse("https://counter.roman.zone?utm_source=app"),
-                        ),
-                    )
-                    true
-                }
-
-            findPreference<Preference>(KEY_TIP)!!.onPreferenceClickListener =
-                Preference.OnPreferenceClickListener { p: Preference? ->
-                    startActivity(
-                        Intent(
-                            Intent.ACTION_VIEW,
-                            Uri.parse("https://counter.roman.zone/tip?utm_source=app"),
-                        ),
-                    )
-                    true
-                }
+            pickFileOnClick(KEY_EXPORT_RECORDS, R.string.toast_unable_to_export) {
+                recordsFilePicker.launch(RecordsExport.fileName())
+            }
+            pickFileOnClick(KEY_BACKUP, R.string.toast_backup_failed) {
+                backupFilePicker.launch(BackupFile.fileName())
+            }
+            pickFileOnClick(KEY_RESTORE, R.string.toast_unable_to_import) {
+                // Providers disagree on the types of JSON and CSV files, so the contents are checked instead
+                restoreFilePicker.launch(arrayOf("*/*"))
+            }
         } catch (e: NullPointerException) {
             Log.e(TAG, "Unable to retrieve one of the preferences", e)
         }
     }
 
-    private val appVersion: String
-        get() {
+    private fun pickFileOnClick(key: String, failure: Int, pick: () -> Unit) {
+        findPreference<Preference>(key)!!.setOnPreferenceClickListener {
             try {
-                val versionName =
-                    this.activity
-                        ?.packageManager
-                        ?.getPackageInfo(this.requireActivity().packageName, 0)
-                        ?.versionName
-                return if (StringUtils.isNotEmpty(versionName)) {
-                    versionName!!
-                } else {
-                    resources.getString(R.string.unknown_version)
-                }
-            } catch (e: NullPointerException) {
-                return resources.getString(R.string.unknown_version)
-            } catch (e: PackageManager.NameNotFoundException) {
-                return resources.getString(R.string.unknown_version)
+                pick()
+            } catch (e: ActivityNotFoundException) {
+                Log.e(TAG, "No app to pick a file with", e)
+                Toast.makeText(activity, failure, Toast.LENGTH_SHORT).show()
             }
+            true
         }
+    }
 
     private val onRemoveCountersClickListener: Preference.OnPreferenceClickListener
         get() = Preference.OnPreferenceClickListener { preference: Preference? ->
             showWipeDialog()
-            true
-        }
-
-    private val onExportClickListener: Preference.OnPreferenceClickListener
-        get() = Preference.OnPreferenceClickListener { preference: Preference? ->
-            try {
-                export()
-            } catch (e: IOException) {
-                Log.e(
-                    TAG,
-                    "Error occurred while exporting counters",
-                    e,
-                )
-                Toast.makeText(
-                    this.activity,
-                    resources.getText(R.string.toast_unable_to_export),
-                    Toast.LENGTH_SHORT,
-                )
-                    .show()
-            }
             true
         }
 
@@ -195,26 +131,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
             .show()
     }
 
-    @Throws(IOException::class)
-    private fun export() {
-        val exportIntent = Intent()
-        exportIntent.setAction(Intent.ACTION_SEND)
-        exportIntent.putExtra(
-            Intent.EXTRA_TEXT,
-            CounterApplication.component!!.localStorage()!!.toCsv(),
-        )
-        exportIntent.setType("text/csv")
-
-        val shareIntent =
-            Intent.createChooser(exportIntent, resources.getText(R.string.settings_export_title))
-        // The app accepts shared CSV files for import, so it shouldn't offer itself here
-        shareIntent.putExtra(
-            Intent.EXTRA_EXCLUDE_COMPONENTS,
-            arrayOf(ComponentName(requireContext(), MainActivity::class.java)),
-        )
-        startActivity(shareIntent)
-    }
-
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.settings, rootKey)
     }
@@ -224,11 +140,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
         const val KEY_RESET_COUNTERS: String = "resetCounters"
         const val KEY_REMOVE_COUNTERS: String = "removeCounters"
-        const val KEY_EXPORT_COUNTERS: String = "exportCounters"
         const val KEY_EXPORT_RECORDS: String = "exportRecords"
-        const val KEY_IMPORT_COUNTERS: String = "importCounters"
-        const val KEY_HOMEPAGE: String = "homepage"
-        const val KEY_TIP: String = "tip"
-        const val KEY_VERSION: String = "version"
+        const val KEY_BACKUP: String = "backup"
+        const val KEY_RESTORE: String = "restore"
     }
 }

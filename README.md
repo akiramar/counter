@@ -1,6 +1,6 @@
 # Counter+ (a personal fork of Counter)
 
-This is a modified version of [gentlecat/counter](https://github.com/gentlecat/counter) (Apache License 2.0). Every click is stored with its date and time, an overview shows totals, monthly averages and ratios by year, and the whole history can be exported to CSV. It installs next to the original. The rest of this file is from the original.
+This is a modified version of [gentlecat/counter](https://github.com/gentlecat/counter) (Apache License 2.0). Every click is stored with its date and time, an overview shows totals, monthly averages and ratios by year, and the whole history can be exported to CSV, and everything can be backed up to a file and restored. It installs next to the original. The rest of this file is from the original.
 
 # Counter
 

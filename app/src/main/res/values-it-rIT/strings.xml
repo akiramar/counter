@@ -48,14 +48,6 @@
   <string name="settings_version_title">Versione</string>
   <string name="settings_reset_all_title">Azzera tutti i contatori</string>
   <string name="settings_wipe_title">Rimuovere tutti i contatori</string>
-  <string name="settings_export_title">Esporta contatori</string>
-  <string name="settings_export_summary">Esporta tutti i contatori in formato CSV</string>
-  <string name="settings_import_title">Importa contatori</string>
-  <string name="settings_import_summary">Aggiungi contatori da un file CSV esportato</string>
-  <string name="settings_tip_title">Comprami un caffè</string>
-  <string name="settings_tip_summary">Supporta il creatore di questa app</string>
-  <string name="settings_homepage_title">Homepage</string>
-  <string name="settings_homepage_summary">Informazioni sull\'app e il codice sorgente</string>
   <string name="settings_wipe_confirmation">Vuoi veramente rimuovere tutti i contatori?</string>
   <string name="settings_wipe_confirmation_yes">Rimuovi tutti</string>
   <string name="settings_reset_all_confirmation">Vuoi veramente azzerare tutti i contatori?</string>

@@ -4,7 +4,6 @@ import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import org.joda.time.DateTime
-import java.io.IOException
 
 interface CounterStorage<T> {
     /**
@@ -70,7 +69,12 @@ interface CounterStorage<T> {
     /** Removes all stored counters, records and groups.  */
     fun wipe()
 
-    /** Exports all counters into CSV formatted string.  */
-    @Throws(IOException::class)
-    fun toCsv(): String
+    /** Retrieves everything that is stored, for a backup. */
+    fun readTables(): StoredTables
+
+    /**
+     * Replaces everything that is stored. If [tables] can't be used, it throws an exception and changes nothing.
+     */
+    @Throws(NewerBackupException::class)
+    fun restoreTables(tables: StoredTables)
 }

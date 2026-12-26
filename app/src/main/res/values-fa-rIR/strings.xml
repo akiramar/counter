@@ -48,14 +48,6 @@
   <string name="settings_version_title">نسخه</string>
   <string name="settings_reset_all_title">بازنشانی همه‌ی شمارنده‌ها</string>
   <string name="settings_wipe_title">حذف همه‌ی شمارنده‌ها</string>
-  <string name="settings_export_title">صدور شمارنده‌ها</string>
-  <string name="settings_export_summary">صدور همه شمارنده ها در فرمت CSV</string>
-  <string name="settings_import_title">وارد کردن شمارنده‌ها</string>
-  <string name="settings_import_summary">افزودن شمارنده‌ها از یک فایل CSV صادرشده</string>
-  <string name="settings_tip_title">برای من یک قهوه بخرید</string>
-  <string name="settings_tip_summary">از سازنده‌ی این برنامه حمایت کنید</string>
-  <string name="settings_homepage_title">صفحه اصلی</string>
-  <string name="settings_homepage_summary">اطلاعات اپلیکیشن و کد منبع</string>
   <string name="settings_wipe_confirmation">آیا واقعاً می‌خواهید همه‌ی شمارنده‌ها را حذف کنید؟</string>
   <string name="settings_wipe_confirmation_yes">حذف همه</string>
   <string name="settings_reset_all_confirmation">آیا واقعاً می‌خواهید همه‌ی شمارنده‌ها را بازنشانی کنید؟</string>

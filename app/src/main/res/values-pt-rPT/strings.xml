@@ -48,14 +48,6 @@
   <string name="settings_version_title">Versão</string>
   <string name="settings_reset_all_title">Repor todos os contadores</string>
   <string name="settings_wipe_title">Remover todos os contadores</string>
-  <string name="settings_export_title">Exportar contadores</string>
-  <string name="settings_export_summary">Exportar todos os contadores no formato CSV</string>
-  <string name="settings_import_title">Importar contadores</string>
-  <string name="settings_import_summary">Adicionar contadores a partir de um ficheiro CSV exportado</string>
-  <string name="settings_tip_title">Compre-me um café</string>
-  <string name="settings_tip_summary">Apoie o criador deste app</string>
-  <string name="settings_homepage_title">Página</string>
-  <string name="settings_homepage_summary">Informações do app e o código-fonte</string>
   <string name="settings_wipe_confirmation">Deseja mesmo remover todos os contadores?</string>
   <string name="settings_wipe_confirmation_yes">Remover todos</string>
   <string name="settings_reset_all_confirmation">Deseja mesmo repor todos os contadores?</string>

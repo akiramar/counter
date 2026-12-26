@@ -48,14 +48,6 @@
   <string name="settings_version_title">Versiune</string>
   <string name="settings_reset_all_title">Resetează toate contoarele</string>
   <string name="settings_wipe_title">Elimină toate contoarele</string>
-  <string name="settings_export_title">Exportă contoare</string>
-  <string name="settings_export_summary">Exportă toate contoarele în format CSV</string>
-  <string name="settings_import_title">Importă contoare</string>
-  <string name="settings_import_summary">Adaugă contoare dintr-un fișier CSV exportat</string>
-  <string name="settings_tip_title">Cumpără-mi o cafea</string>
-  <string name="settings_tip_summary">Sprijină creatorul acestei aplicații</string>
-  <string name="settings_homepage_title">Pagină de pornire</string>
-  <string name="settings_homepage_summary">Informații despre aplicație și codul sursă</string>
   <string name="settings_wipe_confirmation">Sigur vrei să elimini toate contoarele?</string>
   <string name="settings_wipe_confirmation_yes">Elimină toate</string>
   <string name="settings_reset_all_confirmation">Sigur vrei să resetezi toate contoarele?</string>

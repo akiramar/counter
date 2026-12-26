@@ -49,10 +49,10 @@ android {
         targetSdk = rootProject.ext.targetSdkVersion
 
         namespace 'me.tsukanov.counter'
-        applicationId 'me.tsukanov.counter.pregled'
-        versionCode 10
+        applicationId 'io.github.akiramar.counterplus'
+        versionCode 18
         // The second part is the original version this fork is based on
-        versionName "1.9-${rootProject.ext.appVersion}"
+        versionName "1.17-${rootProject.ext.appVersion}"
 
         testInstrumentationRunner "android.test.InstrumentationTestRunner"
     }

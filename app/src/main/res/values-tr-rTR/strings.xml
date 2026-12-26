@@ -48,14 +48,6 @@
   <string name="settings_version_title">Sürüm</string>
   <string name="settings_reset_all_title">Tüm sayaçları sıfırla</string>
   <string name="settings_wipe_title">Tüm sayaçları kaldır</string>
-  <string name="settings_export_title">Sayaçları dışa aktar</string>
-  <string name="settings_export_summary">Tüm sayaçları CSV biçiminde dışa aktar</string>
-  <string name="settings_import_title">Sayaçları içe aktar</string>
-  <string name="settings_import_summary">Dışa aktarılmış bir CSV dosyasından sayaç ekle</string>
-  <string name="settings_tip_title">Bana bir kahve ısmarla</string>
-  <string name="settings_tip_summary">Bu uygulamanın geliştiricisini destekleyin</string>
-  <string name="settings_homepage_title">Ana sayfa</string>
-  <string name="settings_homepage_summary">Uygulama bilgisi ve kaynak kodu</string>
   <string name="settings_wipe_confirmation">Tüm sayaçları gerçekten silmek istiyor musunuz?</string>
   <string name="settings_wipe_confirmation_yes">Tümünü kaldır</string>
   <string name="settings_reset_all_confirmation">Tüm sayaçları gerçekten sıfırlamak istiyor musunuz?</string>

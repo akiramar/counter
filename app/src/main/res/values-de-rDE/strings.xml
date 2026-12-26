@@ -48,14 +48,6 @@
   <string name="settings_version_title">Version</string>
   <string name="settings_reset_all_title">Alle Zähler zurücksetzen</string>
   <string name="settings_wipe_title">Alle Zähler entfernen</string>
-  <string name="settings_export_title">Zähler exportieren</string>
-  <string name="settings_export_summary">Alle Zähler im CSV-Format exportieren</string>
-  <string name="settings_import_title">Zähler importieren</string>
-  <string name="settings_import_summary">Zähler aus einer exportierten CSV-Datei hinzufügen</string>
-  <string name="settings_tip_title">Spendiere mir einen Kaffee</string>
-  <string name="settings_tip_summary">Unterstütze den Entwickler dieser App</string>
-  <string name="settings_homepage_title">Webseite</string>
-  <string name="settings_homepage_summary">App-Info und Quellcode</string>
   <string name="settings_wipe_confirmation">Möchtest Du wirklich alle Zähler entfernen?</string>
   <string name="settings_wipe_confirmation_yes">Alle entfernen</string>
   <string name="settings_reset_all_confirmation">Möchtest Du wirklich alle Zähler zurücksetzen?</string>

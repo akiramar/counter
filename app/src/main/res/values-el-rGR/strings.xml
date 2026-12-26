@@ -48,14 +48,6 @@
   <string name="settings_version_title">Έκδοση</string>
   <string name="settings_reset_all_title">Επαναφορά όλων των μετρητών</string>
   <string name="settings_wipe_title">Διαγραφή όλων των μετρητών</string>
-  <string name="settings_export_title">Εξαγωγή μετρητών</string>
-  <string name="settings_export_summary">Εξαγωγή όλων των μετρητών σε μορφή CSV</string>
-  <string name="settings_import_title">Εισαγωγή μετρητών</string>
-  <string name="settings_import_summary">Προσθήκη μετρητών από εξαγόμενο αρχείο CSV</string>
-  <string name="settings_tip_title">Αγοράστε μου έναν καφέ</string>
-  <string name="settings_tip_summary">Υποστηρίξτε τον δημιουργό αυτής της εφαρμογής</string>
-  <string name="settings_homepage_title">Αρχική</string>
-  <string name="settings_homepage_summary">Πληροφορίες εφαρμογής και πηγαίος κώδικας</string>
   <string name="settings_wipe_confirmation">Θέλετε σίγουρα να διαγράψετε όλους τους μετρητές;</string>
   <string name="settings_wipe_confirmation_yes">Διαγραφή όλων</string>
   <string name="settings_reset_all_confirmation">Θέλετε σίγουρα να επαναφέρετε όλους τους μετρητές;</string>

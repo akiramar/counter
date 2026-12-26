@@ -48,14 +48,6 @@
   <string name="settings_version_title">Versió</string>
   <string name="settings_reset_all_title">Reinicia tots els comptadors</string>
   <string name="settings_wipe_title">Elimina tots els comptadors</string>
-  <string name="settings_export_title">Exporta els comptadors</string>
-  <string name="settings_export_summary">Exporta tots els comptadors en format CSV</string>
-  <string name="settings_import_title">Importa comptadors</string>
-  <string name="settings_import_summary">Afegeix comptadors des d\'un fitxer CSV exportat</string>
-  <string name="settings_tip_title">Convida\'m a un cafè</string>
-  <string name="settings_tip_summary">Dona suport al creador d\'aquesta aplicació</string>
-  <string name="settings_homepage_title">Pàgina web</string>
-  <string name="settings_homepage_summary">Informació de l\'aplicació i codi font</string>
   <string name="settings_wipe_confirmation">Segur que vols eliminar tots els comptadors?</string>
   <string name="settings_wipe_confirmation_yes">Elimina-ho tot</string>
   <string name="settings_reset_all_confirmation">Segur que vols reiniciar tots els comptadors?</string>

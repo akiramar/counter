@@ -54,18 +54,30 @@
   <string name="settings_hide_last_update_title">Sakrij vrijeme zadnje promjene</string>
   <string name="settings_other">Ostalo</string>
   <string name="settings_version_title">Verzija</string>
+  <string name="menu_about">O aplikaciji</string>
+  <string name="about_details">Autori, licenca i privatnost</string>
+  <string name="about_text">Brojač koji pamti kada je napravljen svaki klik.\n\nAutor: akiramar. <a href="https://github.com/akiramar/counter/tree/counter-plus">Izvorni kod</a>\n\nOvo je izmijenjena verzija aplikacije Counter, čiji su autori gentlecat i suradnici. Nije službena verzija te aplikacije. <a href="https://github.com/gentlecat/counter">Izvorna aplikacija</a>\n\nObje su dostupne pod licencom Apache 2.0.\n\nAplikacija ne prikuplja nikakve podatke. Tvoji podaci ostaju na ovom uređaju, osim ako ih izvezeš ili ih uređaj sam sigurnosno kopira.</string>
+  <string name="about_license">Licenca</string>
   <string name="settings_reset_all_title">Resetiraj sve brojače</string>
   <string name="settings_wipe_title">Ukloni sve brojače</string>
-  <string name="settings_export_title">Izvoz brojača</string>
-  <string name="settings_export_summary">Izvezi trenutačne vrijednosti u CSV formatu</string>
   <string name="settings_export_records_title">Izvoz klikova</string>
   <string name="settings_export_records_summary">Spremi CSV datoteku s jednim retkom po kliku</string>
-  <string name="settings_import_title">Uvoz brojača</string>
-  <string name="settings_import_summary">Dodaj brojače iz izvezene CSV datoteke</string>
-  <string name="settings_tip_title">Počasti autora kavom</string>
-  <string name="settings_tip_summary">Podrži autora izvorne aplikacije</string>
-  <string name="settings_homepage_title">Web-stranica</string>
-  <string name="settings_homepage_summary">O izvornoj aplikaciji i njezin kod</string>
+  <string name="settings_backup_title">Sigurnosna kopija</string>
+  <string name="settings_backup_summary">Spremi sve u datoteku: brojače, zapise, skupine i postavke</string>
+  <string name="settings_restore_title">Vraćanje podataka</string>
+  <string name="settings_restore_summary">Vrati sve iz sigurnosne kopije ili dodaj brojače izvezene iz izvornog Countera</string>
+  <string name="backup_contents">brojači: %1$d, zapisi: %2$d, skupine: %3$d</string>
+  <string name="restore_confirmation">Sigurnosna kopija od %1$s (%2$s).\n\nZamijenit će sve što je sada u aplikaciji, uključujući postavke. To se ne može poništiti.</string>
+  <string name="restore_confirmation_yes">Zamijeni sve</string>
+  <string name="restore_failed">Ova se datoteka ne može vratiti. Ništa nije promijenjeno.</string>
+  <string name="restore_newer">Ovu je kopiju napravila novija verzija aplikacije. Prvo nadogradi aplikaciju. Ništa nije promijenjeno.</string>
+  <string name="toast_backup_saved">Sigurnosna kopija spremljena (%s)</string>
+  <string name="toast_backup_failed">Spremanje sigurnosne kopije nije uspjelo.</string>
+  <string name="toast_restored">Vraćeno (%s)</string>
+  <string name="settings_tip_original_title">Počasti izvornog autora kavom</string>
+  <string name="settings_tip_original_summary">Ide na gentlecat, za aplikaciju Counter na kojoj se temelji ova aplikacija</string>
+  <string name="settings_tip_fork_title">Počasti me kavom</string>
+  <string name="settings_tip_fork_summary">Ide na akiramar, za vremena klikova, pregled po godinama, skupine i sigurnosnu kopiju</string>
   <string name="settings_wipe_confirmation">Želiš li zaista ukloniti sve brojače? Izbrisat će se i svi zapisi.</string>
   <string name="settings_wipe_confirmation_yes">Ukloni sve</string>
   <string name="settings_reset_all_confirmation">Želiš li zaista resetirati sve brojače?</string>
@@ -131,7 +143,7 @@
   <string name="import_summary_kept">Zadržano: %d</string>
   <string name="import_summary_yearly">Uvezeno godišnjih zbrojeva: %d</string>
   <string name="import_summary_invalid">Nečitljivih redaka: %d</string>
-  <string name="import_nothing_found">U datoteci nema brojača.</string>
+  <string name="import_nothing_found">U datoteci nema brojača. Odaberi sigurnosnu kopiju ili datoteku izvezenu iz izvornog Countera.</string>
 
   <!-- Home screen widget -->
   <string name="widget_description">Broji s početnog zaslona</string>

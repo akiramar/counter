@@ -48,14 +48,6 @@
   <string name="settings_version_title">版本</string>
   <string name="settings_reset_all_title">歸零全部計數器</string>
   <string name="settings_wipe_title">刪除全部計數器</string>
-  <string name="settings_export_title">匯出計數器</string>
-  <string name="settings_export_summary">以 CSV 格式匯出全部計數器</string>
-  <string name="settings_import_title">匯入計數器</string>
-  <string name="settings_import_summary">從匯出的 CSV 檔案新增計數器</string>
-  <string name="settings_tip_title">請我喝杯咖啡</string>
-  <string name="settings_tip_summary">支持這個程式的作者</string>
-  <string name="settings_homepage_title">網站</string>
-  <string name="settings_homepage_summary">應用程式資訊及原始碼</string>
   <string name="settings_wipe_confirmation">您確定要刪除全部計數器嗎？</string>
   <string name="settings_wipe_confirmation_yes">刪除全部</string>
   <string name="settings_reset_all_confirmation">您確定要歸零全部計數器嗎？</string>

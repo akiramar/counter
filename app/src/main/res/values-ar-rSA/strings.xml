@@ -48,14 +48,6 @@
   <string name="settings_version_title">الإصدار</string>
   <string name="settings_reset_all_title">إعادة ضبط جميع العدادات</string>
   <string name="settings_wipe_title">إزالة جميع العدادات</string>
-  <string name="settings_export_title">تصدير العدادات</string>
-  <string name="settings_export_summary">تصدير جميع العدادات بتنسيق CSV</string>
-  <string name="settings_import_title">استيراد العدادات</string>
-  <string name="settings_import_summary">إضافة عدادات من ملف CSV مُصدَّر</string>
-  <string name="settings_tip_title">اشترِ لي قهوة</string>
-  <string name="settings_tip_summary">دعم منشئ هذا التطبيق</string>
-  <string name="settings_homepage_title">الصفحة الرئيسية</string>
-  <string name="settings_homepage_summary">معلومات التطبيق والكود المصدر</string>
   <string name="settings_wipe_confirmation">هل تريد حقاً إزالة جميع العدادات؟</string>
   <string name="settings_wipe_confirmation_yes">إزالة الكل</string>
   <string name="settings_reset_all_confirmation">هل تريد حقاً إعادة ضبط جميع العدادات؟</string>

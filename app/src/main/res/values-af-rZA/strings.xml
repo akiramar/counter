@@ -48,14 +48,6 @@
   <string name="settings_version_title">Weergawe</string>
   <string name="settings_reset_all_title">Stel alle tellers terug</string>
   <string name="settings_wipe_title">Verwyder alle tellers</string>
-  <string name="settings_export_title">Voer tellers uit</string>
-  <string name="settings_export_summary">Voer alle tellers in CSV-formaat uit</string>
-  <string name="settings_import_title">Voer tellers in</string>
-  <string name="settings_import_summary">Voeg tellers by uit \'n uitgevoerde CSV-lêer</string>
-  <string name="settings_tip_title">Koop vir my \'n koffie</string>
-  <string name="settings_tip_summary">Ondersteun die maker van hierdie app</string>
-  <string name="settings_homepage_title">Tuisblad</string>
-  <string name="settings_homepage_summary">Inligting oor die app en die bronkode</string>
   <string name="settings_wipe_confirmation">Wil jy regtig alle tellers verwyder?</string>
   <string name="settings_wipe_confirmation_yes">Verwyder alles</string>
   <string name="settings_reset_all_confirmation">Wil jy regtig alle tellers terugstel?</string>

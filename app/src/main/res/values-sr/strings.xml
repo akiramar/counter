@@ -48,14 +48,6 @@
   <string name="settings_version_title">Верзија</string>
   <string name="settings_reset_all_title">Ресетуј све бројаче</string>
   <string name="settings_wipe_title">Уклони све бројаче</string>
-  <string name="settings_export_title">Извези бројаче</string>
-  <string name="settings_export_summary">Извези све бројаче у CSV формату</string>
-  <string name="settings_import_title">Увези бројаче</string>
-  <string name="settings_import_summary">Додај бројаче из извезене CSV датотеке</string>
-  <string name="settings_tip_title">Частите ме кафом</string>
-  <string name="settings_tip_summary">Подржите аутора ове апликације</string>
-  <string name="settings_homepage_title">Почетна страница</string>
-  <string name="settings_homepage_summary">Информације о апликацији и изворни код</string>
   <string name="settings_wipe_confirmation">Да ли стварно желите да уклоните све бројаче?</string>
   <string name="settings_wipe_confirmation_yes">Уклони све</string>
   <string name="settings_reset_all_confirmation">Да ли стварно желите да ресетујете све бројаче?</string>

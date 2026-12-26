@@ -48,14 +48,6 @@
   <string name="settings_version_title">バージョン</string>
   <string name="settings_reset_all_title">すべてのカウンターをリセット</string>
   <string name="settings_wipe_title">すべてのカウンターを削除</string>
-  <string name="settings_export_title">カウンターをエクスポート</string>
-  <string name="settings_export_summary">すべてのカウンターを CSV 形式でエクスポートします</string>
-  <string name="settings_import_title">カウンターをインポート</string>
-  <string name="settings_import_summary">エクスポートした CSV ファイルからカウンターを追加します</string>
-  <string name="settings_tip_title">コーヒーを買ってください</string>
-  <string name="settings_tip_summary">このアプリの作成者をサポートする</string>
-  <string name="settings_homepage_title">ホームページ</string>
-  <string name="settings_homepage_summary">アプリ情報とソース コード</string>
   <string name="settings_wipe_confirmation">すべてのカウンターを削除してもよろしいですか?</string>
   <string name="settings_wipe_confirmation_yes">すべてを削除</string>
   <string name="settings_reset_all_confirmation">すべてのカウンターをリセットしてもよろしいですか?</string>

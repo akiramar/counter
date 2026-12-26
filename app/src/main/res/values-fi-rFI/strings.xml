@@ -48,14 +48,6 @@
   <string name="settings_version_title">Versio</string>
   <string name="settings_reset_all_title">Nollaa kaikki laskurit</string>
   <string name="settings_wipe_title">Poista kaikki laskurit</string>
-  <string name="settings_export_title">Vie laskurit</string>
-  <string name="settings_export_summary">Vie kaikki laskurit CSV-muodossa</string>
-  <string name="settings_import_title">Tuo laskurit</string>
-  <string name="settings_import_summary">Lisää laskureita viedystä CSV-tiedostosta</string>
-  <string name="settings_tip_title">Osta minulle kahvi</string>
-  <string name="settings_tip_summary">Tue tämän sovelluksen luojaa</string>
-  <string name="settings_homepage_title">Kotisivu</string>
-  <string name="settings_homepage_summary">Sovelluksen tiedot ja lähdekoodi</string>
   <string name="settings_wipe_confirmation">Haluatko varmasti poistaa kaikki laskurit?</string>
   <string name="settings_wipe_confirmation_yes">Poista kaikki</string>
   <string name="settings_reset_all_confirmation">Haluatko varmasti nollata kaikki laskurit?</string>

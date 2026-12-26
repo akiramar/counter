@@ -48,14 +48,6 @@
   <string name="settings_version_title">Versioon</string>
   <string name="settings_reset_all_title">Lähtesta kõik loendurid</string>
   <string name="settings_wipe_title">Eemalda kõik loendurid</string>
-  <string name="settings_export_title">Ekspordi loendurid</string>
-  <string name="settings_export_summary">Ekspordi kõik loendurid CSV formaati</string>
-  <string name="settings_import_title">Impordi loendurid</string>
-  <string name="settings_import_summary">Lisa loendurid eksporditud CSV-failist</string>
-  <string name="settings_tip_title">Osta mulle kohvi</string>
-  <string name="settings_tip_summary">Toeta rakenduse loojat</string>
-  <string name="settings_homepage_title">Koduleht</string>
-  <string name="settings_homepage_summary">Rakenduse teave ja lähtekood</string>
   <string name="settings_wipe_confirmation">Kas olete kindel, et soovite kõik loendurid kustutada?</string>
   <string name="settings_wipe_confirmation_yes">Eemalda kõik</string>
   <string name="settings_reset_all_confirmation">Kas olete kindel, et soovite kõik loendurid lähtestada?</string>

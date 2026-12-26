@@ -48,14 +48,6 @@
   <string name="settings_version_title">Version</string>
   <string name="settings_reset_all_title">Réinitialiser tous les compteurs</string>
   <string name="settings_wipe_title">Supprimer tous les compteurs</string>
-  <string name="settings_export_title">Exporter les compteurs</string>
-  <string name="settings_export_summary">Exporter tous les compteurs au format CSV</string>
-  <string name="settings_import_title">Importer des compteurs</string>
-  <string name="settings_import_summary">Ajouter des compteurs depuis un fichier CSV exporté</string>
-  <string name="settings_tip_title">Achetez-moi un café</string>
-  <string name="settings_tip_summary">Soutenir le créateur de cette application</string>
-  <string name="settings_homepage_title">Page d\'accueil</string>
-  <string name="settings_homepage_summary">Informations sur l\'application et le code source</string>
   <string name="settings_wipe_confirmation">Voulez-vous vraiment supprimer tous les compteurs ?</string>
   <string name="settings_wipe_confirmation_yes">Tout supprimer</string>
   <string name="settings_reset_all_confirmation">Voulez-vous vraiment réinitialiser tous les compteurs ?</string>

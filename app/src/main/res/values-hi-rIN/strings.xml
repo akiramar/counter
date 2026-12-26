@@ -48,14 +48,6 @@
   <string name="settings_version_title">संस्करण</string>
   <string name="settings_reset_all_title">सभी काउंटर रीसेट करें</string>
   <string name="settings_wipe_title">सभी काउंटर हटाएँ</string>
-  <string name="settings_export_title">काउंटर निर्यात करें</string>
-  <string name="settings_export_summary">सभी काउंटर CSV प्रारूप में निर्यात करें</string>
-  <string name="settings_import_title">काउंटर आयात करें</string>
-  <string name="settings_import_summary">निर्यात की गई CSV फ़ाइल से काउंटर जोड़ें</string>
-  <string name="settings_tip_title">मुझे एक कॉफ़ी पिलाएँ</string>
-  <string name="settings_tip_summary">इस ऐप के निर्माता का समर्थन करें</string>
-  <string name="settings_homepage_title">होमपेज</string>
-  <string name="settings_homepage_summary">ऐप की जानकारी और सोर्स कोड</string>
   <string name="settings_wipe_confirmation">क्या आप सच में सभी काउंटर हटाना चाहते हैं?</string>
   <string name="settings_wipe_confirmation_yes">सभी हटाएँ</string>
   <string name="settings_reset_all_confirmation">क्या आप सच में सभी काउंटर रीसेट करना चाहते हैं?</string>
