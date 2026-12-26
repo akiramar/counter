@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
+import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.infrastructure.Actions
@@ -41,13 +42,13 @@ class SqliteCounterStorage(
     override fun first(): IntegerCounter = readAll(true)[0]
 
     @Throws(MissingCounterException::class)
-    override fun click(counterIdentifier: Any, delta: Int): IntegerCounter {
+    override fun click(counterIdentifier: Any, delta: Int, at: DateTime): IntegerCounter {
         require(delta == 1 || delta == -1) { "A click is +1 or -1, not $delta" }
         val name = counterIdentifier.toString()
         helper.writableDatabase.transaction {
             val value = read(name).value + delta
             if (value in IntegerCounter.MIN_VALUE..IntegerCounter.MAX_VALUE) {
-                insertTimed(this, idOf(this, name)!!, KIND_CLICK, delta, DateTime())
+                insertTimed(this, idOf(this, name)!!, KIND_CLICK, delta, at)
             }
         }
         broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
@@ -118,10 +119,56 @@ class SqliteCounterStorage(
         """
         SELECT c.name, r.kind, r.value, r.at, r.period_from, r.period_to
         FROM records r JOIN counters c ON c.id = r.counter_id
-        ORDER BY substr(coalesce(r.at, r.period_from), 1, 7), r.at IS NOT NULL, r.id
+        ORDER BY substr(coalesce(r.at, r.period_from), 1, 7), r.at IS NOT NULL, julianday(r.at), r.id
         """,
         null,
     ).use { cursor -> cursor.map(::toRecord) }
+
+    override fun readGroups(): List<CounterGroup> {
+        val db = helper.readableDatabase
+        val members =
+            db.rawQuery(
+                "SELECT m.group_id, c.name FROM group_members m JOIN counters c ON c.id = m.counter_id ORDER BY c.name",
+                null,
+            ).use { cursor -> cursor.map { it.getLong(0) to it.getString(1) } }.groupBy({ it.first }, { it.second })
+        return db.rawQuery("SELECT id, name, show_sum, show_ratio FROM counter_groups ORDER BY name, id", null)
+            .use { cursor ->
+                cursor.map {
+                    val id = it.getLong(0)
+                    CounterGroup(id, it.getString(1), members[id].orEmpty(), it.getInt(2) != 0, it.getInt(3) != 0)
+                }
+            }
+    }
+
+    override fun writeGroup(group: CounterGroup) {
+        helper.writableDatabase.transaction {
+            val values =
+                ContentValues().apply {
+                    put("name", group.name)
+                    put("show_sum", group.showSum)
+                    put("show_ratio", group.showRatio)
+                }
+            val id = group.id ?: insertOrThrow("counter_groups", null, values)
+            if (group.id != null) {
+                update("counter_groups", values, "id = ?", arrayOf(id.toString()))
+                delete("group_members", "group_id = ?", arrayOf(id.toString()))
+            }
+            for (counterId in group.counterNames.mapNotNull { idOf(this, it) }) {
+                insertOrThrow(
+                    "group_members",
+                    null,
+                    ContentValues().apply {
+                        put("group_id", id)
+                        put("counter_id", counterId)
+                    },
+                )
+            }
+        }
+    }
+
+    override fun deleteGroup(id: Long) {
+        helper.writableDatabase.delete("counter_groups", "id = ?", arrayOf(id.toString()))
+    }
 
     override fun delete(counterIdentifier: Any) {
         helper.writableDatabase.delete("counters", "name = ?", arrayOf(counterIdentifier.toString()))
@@ -129,7 +176,10 @@ class SqliteCounterStorage(
     }
 
     override fun wipe() {
-        helper.writableDatabase.delete("counters", null, null)
+        helper.writableDatabase.transaction {
+            delete("counters", null, null)
+            delete("counter_groups", null, null)
+        }
         broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
     }
 
@@ -140,7 +190,8 @@ class SqliteCounterStorage(
     private fun query(where: String, args: Array<String>): List<IntegerCounter> = helper.readableDatabase.rawQuery(
         """
         SELECT c.name, (SELECT coalesce(sum(value), 0) FROM records WHERE counter_id = c.id),
-          (SELECT at FROM records WHERE counter_id = c.id AND at IS NOT NULL ORDER BY id DESC LIMIT 1)
+          (SELECT at FROM records WHERE counter_id = c.id AND at IS NOT NULL
+            ORDER BY julianday(at) DESC, id DESC LIMIT 1)
         FROM counters c $where
         """,
         args,
@@ -206,7 +257,7 @@ class SqliteCounterStorage(
         return result
     }
 
-    private class Helper(context: Context) : SQLiteOpenHelper(context, "records.db", null, 1) {
+    private class Helper(context: Context) : SQLiteOpenHelper(context, "records.db", null, 2) {
         override fun onConfigure(db: SQLiteDatabase) {
             db.setForeignKeyConstraintsEnabled(true)
         }
@@ -227,10 +278,35 @@ class SqliteCounterStorage(
                 """,
             )
             db.execSQL("CREATE INDEX records_by_counter ON records (counter_id)")
+            createGroups(db)
+        }
+
+        private fun createGroups(db: SQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE counter_groups (
+                  id INTEGER PRIMARY KEY,
+                  name TEXT NOT NULL,
+                  show_sum INTEGER NOT NULL,
+                  show_ratio INTEGER NOT NULL
+                )
+                """,
+            )
+            db.execSQL(
+                """
+                CREATE TABLE group_members (
+                  group_id INTEGER NOT NULL REFERENCES counter_groups (id) ON DELETE CASCADE,
+                  counter_id INTEGER NOT NULL REFERENCES counters (id) ON DELETE CASCADE,
+                  PRIMARY KEY (group_id, counter_id)
+                )
+                """,
+            )
         }
 
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-            // There is only one version so far
+            if (oldVersion < 2) {
+                createGroups(db)
+            }
         }
     }
 

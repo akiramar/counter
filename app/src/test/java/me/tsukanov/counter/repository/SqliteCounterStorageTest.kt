@@ -1,6 +1,8 @@
 package me.tsukanov.counter.repository
 
 import android.app.Application
+import android.database.sqlite.SQLiteDatabase
+import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.infrastructure.Actions
@@ -52,6 +54,33 @@ class SqliteCounterStorageTest {
         assertEquals(listOf(1, 1, -1), storage.readRecords().map { (it as CounterRecord.Click).value })
         assertEquals(1, newStorage().read("P").value)
         Mockito.verify(broadcastHelper, Mockito.times(4)).sendBroadcast(Actions.COUNTER_SET_CHANGE)
+    }
+
+    @Test
+    fun earlierClickKeepsItsTimeAndPlaceInHistory() {
+        val now = DateTime()
+        val earlier = DateTime.parse("2025-12-31T23:59:00+01:00")
+        storage.write(IntegerCounter("P"))
+        storage.click("P", 1, now)
+
+        val counter = storage.click("P", 1, earlier)
+
+        assertEquals(2, counter.value)
+        assertEquals(now.millis, counter.lastUpdatedDate!!.millis)
+        assertEquals(
+            listOf(earlier.millis, now.millis),
+            storage.readRecords().map { (it as CounterRecord.Click).at.millis },
+        )
+    }
+
+    @Test
+    fun clicksWithinAMonthAreOrderedByTimeAcrossOffsets() {
+        storage.write(IntegerCounter("P"))
+        val times = listOf("2025-05-02T10:00:00+02:00", "2025-05-02T09:30:00+01:00", "2025-05-01T10:00:00+02:00")
+        times.forEach { storage.click("P", 1, DateTime.parse(it)) }
+
+        val millis = storage.readRecords().map { (it as CounterRecord.Click).at.millis }
+        assertEquals(millis.sorted(), millis)
     }
 
     @Test
@@ -132,5 +161,45 @@ class SqliteCounterStorageTest {
         storage.wipe()
         assertTrue(storage.readAll(false).isEmpty())
         assertTrue(storage.readRecords().isEmpty())
+    }
+
+    @Test
+    fun groupsFollowTheirCounters() {
+        listOf("P", "R", "S").forEach { storage.write(IntegerCounter(it, 1)) }
+        storage.writeGroup(CounterGroup(null, "Pair", listOf("R", "P"), showSum = true, showRatio = false))
+
+        val saved = storage.readGroups().single()
+        assertEquals(CounterGroup(saved.id, "Pair", listOf("P", "R"), showSum = true, showRatio = false), saved)
+
+        storage.writeGroup(saved.copy(name = "Other", counterNames = listOf("R", "S"), showRatio = true))
+        storage.rename("R", "Q")
+        storage.delete("S")
+        assertEquals(CounterGroup(saved.id, "Other", listOf("Q"), true, true), storage.readGroups().single())
+
+        storage.deleteGroup(saved.id!!)
+        assertTrue(storage.readGroups().isEmpty())
+        assertEquals(listOf("P", "Q"), storage.readAll(false).map { it.name })
+    }
+
+    @Test
+    fun upgradeFromTheFirstVersionKeepsRecords() {
+        val file = RuntimeEnvironment.getApplication().getDatabasePath("records.db")
+        file.parentFile!!.mkdirs()
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            db.execSQL("CREATE TABLE counters (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE)")
+            db.execSQL(
+                "CREATE TABLE records (id INTEGER PRIMARY KEY AUTOINCREMENT, counter_id INTEGER NOT NULL " +
+                    "REFERENCES counters (id) ON DELETE CASCADE, kind TEXT NOT NULL, value INTEGER NOT NULL, " +
+                    "at TEXT, period_from TEXT, period_to TEXT)",
+            )
+            db.execSQL("INSERT INTO counters VALUES (1, 'P')")
+            db.execSQL("INSERT INTO records VALUES (1, 1, 'summary', 29, NULL, '2023-06', '2023-12')")
+            db.version = 1
+        }
+
+        storage.writeGroup(CounterGroup(null, "G", listOf("P"), showSum = true, showRatio = true))
+
+        assertEquals(29, storage.read("P").value)
+        assertEquals(listOf("P"), storage.readGroups().single().counterNames)
     }
 }

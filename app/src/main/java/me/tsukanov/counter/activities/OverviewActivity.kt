@@ -1,11 +1,14 @@
 package me.tsukanov.counter.activities
 
+import android.content.Intent
+import android.graphics.Typeface
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
@@ -15,13 +18,15 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.color.MaterialColors
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
+import me.tsukanov.counter.domain.CounterGroup
+import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.YearlyOverview
 import me.tsukanov.counter.view.Themes
 import me.tsukanov.counter.view.dialogs.SummaryDialog
 import org.joda.time.LocalDate
 import java.text.NumberFormat
 
-/** Shows totals, monthly averages and ratios of all counters by year. */
+/** Shows a table by year for every group of counters the user has put together. */
 class OverviewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         Themes.initCurrentTheme(PreferenceManager.getDefaultSharedPreferences(this))
@@ -32,6 +37,7 @@ class OverviewActivity : AppCompatActivity() {
         setSupportActionBar(toolbar)
         toolbar.setNavigationOnClickListener { finish() }
 
+        findViewById<View>(R.id.overviewAddGroup).setOnClickListener { editGroup(null) }
         supportFragmentManager.setFragmentResultListener(SummaryDialog.RESULT_SAVED, this) { _, _ -> showOverview() }
     }
 
@@ -53,61 +59,100 @@ class OverviewActivity : AppCompatActivity() {
         return super.onOptionsItemSelected(item)
     }
 
+    private fun editGroup(id: Long?) {
+        val intent = Intent(this, GroupActivity::class.java)
+        if (id != null) {
+            intent.putExtra(GroupActivity.EXTRA_GROUP_ID, id)
+        }
+        startActivity(intent)
+    }
+
     private fun showOverview() {
         val storage = CounterApplication.component!!.localStorage()!!
-        val overview =
-            YearlyOverview.of(
-                storage.readAll(false).map { it!!.name },
-                storage.readRecords(),
-                LocalDate.now(),
-            )
+        val groups = storage.readGroups()
+        val records = storage.readRecords()
 
-        val table = findViewById<TableLayout>(R.id.overviewTable)
-        table.removeAllViews()
+        val container = findViewById<LinearLayout>(R.id.overviewGroups)
+        container.removeAllViews()
+        groups.forEach { addGroup(container, it, records) }
+
+        findViewById<View>(R.id.overviewEmpty).visibility = if (groups.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.overviewLegend).visibility = if (groups.isEmpty()) View.GONE else View.VISIBLE
+
+        val grouped = groups.flatMap { it.counterNames }.toSet()
+        val ungrouped = storage.readAll(false).map { it!!.name }.filter { it !in grouped }
+        findViewById<TextView>(R.id.overviewUngrouped).apply {
+            text = getString(R.string.overview_ungrouped, ungrouped.joinToString())
+            visibility = if (groups.isEmpty() || ungrouped.isEmpty()) View.GONE else View.VISIBLE
+        }
+    }
+
+    private fun addGroup(container: LinearLayout, group: CounterGroup, records: List<CounterRecord>) {
+        val view = layoutInflater.inflate(R.layout.overview_group, container, false)
+        view.findViewById<TextView>(R.id.groupName).text = group.name
+        view.findViewById<View>(R.id.groupEdit).apply {
+            contentDescription = getString(R.string.group_edit_named, group.name)
+            setOnClickListener { editGroup(group.id) }
+        }
+
+        val overview = YearlyOverview.of(group.counterNames, records, LocalDate.now())
+        view.findViewById<View>(R.id.groupEmpty).visibility = if (overview.rows.isEmpty()) View.VISIBLE else View.GONE
         if (overview.rows.isNotEmpty()) {
-            addHeader(table, overview.counterNames)
-            overview.rows.forEach { addRow(table, it) }
+            val table = view.findViewById<TableLayout>(R.id.groupTable)
+            val severalCounters = group.counterNames.size > 1
+            val showSum = group.showSum && severalCounters
+            val showRatio = group.showRatio && severalCounters
+            addHeader(table, group.counterNames, showSum, showRatio)
+            overview.rows.forEach { addRow(table, it, showSum, showRatio) }
+            if (overview.rows.size > 1) {
+                addRow(table, overview.total, showSum, showRatio)
+            }
         }
-
-        findViewById<View>(R.id.overviewEmpty).visibility = if (overview.rows.isEmpty()) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.overviewLegend).visibility =
-            if (overview.rows.any { row -> row.cells.any { it?.hasSummary == true } }) View.VISIBLE else View.GONE
+        container.addView(view)
     }
 
-    private fun addHeader(table: TableLayout, names: List<String>) {
-        val nameRow = TableRow(this)
-        val labelRow = TableRow(this)
-        nameRow.addView(cell("", bold = true))
-        labelRow.addView(cell(getString(R.string.overview_year), secondary = true, gravity = Gravity.START))
-        for (name in names) {
-            nameRow.addView(cell(name, bold = true), TableRow.LayoutParams().apply { span = 2 })
-            labelRow.addView(cell(getString(R.string.overview_total), secondary = true))
-            labelRow.addView(cell(getString(R.string.overview_monthly), secondary = true))
+    private fun addHeader(table: TableLayout, names: List<String>, showSum: Boolean, showRatio: Boolean) {
+        val row = TableRow(this)
+        row.addView(text(getString(R.string.overview_year), secondary = true, gravity = Gravity.START))
+        names.forEach { row.addView(text(it, bold = true)) }
+        if (showSum) {
+            row.addView(text(getString(R.string.overview_sum), bold = true))
         }
-        for (name in names.drop(1)) {
-            nameRow.addView(cell("${names[0]} : $name", bold = true))
-            labelRow.addView(cell(getString(R.string.overview_ratio), secondary = true))
+        if (showRatio) {
+            names.drop(1).forEach { row.addView(text("${names[0]} : $it", bold = true)) }
         }
-        table.addView(nameRow)
-        table.addView(labelRow)
+        table.addView(row)
     }
 
-    private fun addRow(table: TableLayout, row: YearlyOverview.Row) {
-        val whole = NumberFormat.getIntegerInstance()
-        val average = decimals(1)
-        val ratio = decimals(2)
-
+    private fun addRow(table: TableLayout, row: YearlyOverview.Row, showSum: Boolean, showRatio: Boolean) {
         val view = TableRow(this)
-        view.addView(cell(row.year.toString(), bold = true, gravity = Gravity.START))
-        for (cell in row.cells) {
-            val mark = if (cell?.hasSummary == true) SUMMARY_MARK else ""
-            view.addView(cell(cell?.let { whole.format(it.total) + mark } ?: NOTHING))
-            view.addView(cell(cell?.let { average.format(it.monthlyAverage) } ?: NOTHING))
+        view.addView(
+            text(row.year?.toString() ?: getString(R.string.overview_all_years), bold = true, gravity = Gravity.START),
+        )
+        row.cells.forEach { view.addView(number(it)) }
+        if (showSum) {
+            view.addView(number(row.sum))
         }
-        for (index in 1 until row.cells.size) {
-            view.addView(cell(row.ratioToFirst(index)?.let(ratio::format) ?: NOTHING))
+        if (showRatio) {
+            for (index in 1 until row.cells.size) {
+                view.addView(text(row.ratioToFirst(index)?.let(decimals(2)::format) ?: NOTHING))
+            }
         }
         table.addView(view)
+    }
+
+    /** A total with the monthly average below it. */
+    private fun number(cell: YearlyOverview.Cell?): View {
+        if (cell == null) {
+            return text(NOTHING)
+        }
+        val total = NumberFormat.getIntegerInstance().format(cell.total) + if (cell.hasSummary) SUMMARY_MARK else ""
+        val average = getString(R.string.overview_per_month, decimals(1).format(cell.monthlyAverage))
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text(total).apply { setPadding(paddingLeft, paddingTop, paddingRight, 0) })
+            addView(text(average, secondary = true).apply { setPadding(paddingLeft, 0, paddingRight, paddingBottom) })
+        }
     }
 
     private fun decimals(digits: Int): NumberFormat = NumberFormat.getNumberInstance().apply {
@@ -115,7 +160,7 @@ class OverviewActivity : AppCompatActivity() {
         maximumFractionDigits = digits
     }
 
-    private fun cell(
+    private fun text(
         text: String,
         bold: Boolean = false,
         secondary: Boolean = false,
@@ -123,8 +168,8 @@ class OverviewActivity : AppCompatActivity() {
     ): TextView = TextView(this).apply {
         this.text = text
         this.gravity = gravity
-        val density = resources.displayMetrics.density
-        setPadding((8 * density).toInt(), (10 * density).toInt(), (8 * density).toInt(), (10 * density).toInt())
+        val padding = (8 * resources.displayMetrics.density).toInt()
+        setPadding(padding, padding, padding, padding)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, if (secondary) 12f else 16f)
         setTextColor(
             MaterialColors.getColor(
@@ -138,7 +183,7 @@ class OverviewActivity : AppCompatActivity() {
             ),
         )
         if (bold) {
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTypeface(typeface, Typeface.BOLD)
         }
     }
 

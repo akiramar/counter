@@ -4,6 +4,8 @@
   <!-- General -->
   <string name="app_name">Brojač</string>
   <string name="last_update_timestamp">Zadnja promjena: {timestamp}</string>
+  <string name="click_time_now">Sada</string>
+  <string name="click_time_picked">Sljedeći klik: %s</string>
 
   <!-- Menu -->
   <string name="menu_counters_list">Otvori popis brojača</string>
@@ -72,11 +74,23 @@
   <!-- Overview -->
   <string name="overview_title">Pregled</string>
   <string name="overview_year">Godina</string>
-  <string name="overview_total">Ukupno</string>
-  <string name="overview_monthly">Mjesečno</string>
-  <string name="overview_ratio">Omjer</string>
-  <string name="overview_legend">* Sadrži godišnji zbroj unesen bez detaljnih vremena.</string>
-  <string name="overview_empty">Još ništa nije zabilježeno. Dodirni + za unos zbrojeva iz ranijih godina.</string>
+  <string name="overview_sum">Zbroj</string>
+  <string name="overview_all_years">Sve</string>
+  <string name="overview_per_month">%s/mj</string>
+  <string name="overview_legend">/mj: prosjek po mjesecu\n* Sadrži godišnji zbroj unesen bez detaljnih vremena.</string>
+  <string name="overview_empty">Stavi brojače koji idu zajedno u skupinu, pa ćeš ih vidjeti po godinama, zbrojiti i usporediti.</string>
+  <string name="overview_ungrouped">Izvan skupina: %s</string>
+  <string name="group_new">Nova skupina</string>
+  <string name="group_edit">Uredi skupinu</string>
+  <string name="group_edit_named">Uredi skupinu %s</string>
+  <string name="group_name">Naziv (nije obavezan)</string>
+  <string name="group_counters">Brojači u skupini</string>
+  <string name="group_sum">Zbroji ih</string>
+  <string name="group_ratio">Prikaži omjer</string>
+  <string name="group_empty">U ovoj skupini još ništa nije zabilježeno.</string>
+  <string name="group_no_counters">Odaberi barem jedan brojač.</string>
+  <string name="group_delete">Izbriši skupinu</string>
+  <string name="group_delete_confirmation">Izbrisati skupinu? Brojači i zapisi ostaju.</string>
   <string name="summary_title">Unos godišnjeg zbroja</string>
   <string name="summary_counter">Brojač</string>
   <string name="summary_year">Godina</string>
@@ -93,10 +107,14 @@
   </plurals>
   <string name="import_clash_replace">Zamijeni</string>
   <string name="import_clash_keep">Zadrži trenutačne</string>
+  <string name="import_yearly_message">Broj brojača nazvanih po godini: %1$d. Spojiti ih u godišnje zbrojeve za: %2$s? Već uneseni zbrojevi za iste godine bit će zamijenjeni.</string>
+  <string name="import_yearly_merge">Spoji po godinama</string>
+  <string name="import_yearly_separate">Ostavi odvojeno</string>
   <string name="import_summary_title">Uvoz je završen</string>
   <string name="import_summary_added">Dodano: %d</string>
   <string name="import_summary_replaced">Zamijenjeno: %d</string>
   <string name="import_summary_kept">Zadržano: %d</string>
+  <string name="import_summary_yearly">Uvezeno godišnjih zbrojeva: %d</string>
   <string name="import_summary_invalid">Nečitljivih redaka: %d</string>
   <string name="import_nothing_found">U datoteci nema brojača.</string>
 
@@ -112,6 +130,7 @@
   <string name="toast_wipe_success">Svi brojači su izbrisani.</string>
   <string name="toast_reset_all_success">Svi brojači su resetirani.</string>
   <string name="toast_delete_success">Brojač \"{name}\" je izbrisan.</string>
+  <string name="toast_future_time">Vrijeme ne može biti u budućnosti.</string>
   <string name="toast_name_taken">Brojač s tim nazivom već postoji.</string>
   <string name="toast_records_exported">Izvezeno zapisa: %d</string>
   <string name="toast_unable_to_modify">Brojač nije moguće promijeniti.</string>

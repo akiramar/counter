@@ -96,4 +96,29 @@ class YearlyOverviewTest {
     fun noRecordsMeansNoRows() {
         assertTrue(YearlyOverview.of(listOf("P"), emptyList(), LocalDate(2025, 1, 1)).rows.isEmpty())
     }
+
+    @Test
+    fun onlyTheGivenCountersMatter() {
+        val records = listOf(summary("Other", 5, 2020), summary("P", 12, 2025))
+
+        val rows = YearlyOverview.of(listOf("P"), records, LocalDate(2025, 12, 31)).rows
+
+        assertEquals(listOf(2025), rows.map { it.year })
+    }
+
+    @Test
+    fun sumsCountersAndYears() {
+        val records = listOf(summary("P", 24, 2024), summary("P", 12, 2025), summary("R", 6, 2025, from = 7))
+
+        val overview = YearlyOverview.of(listOf("P", "R"), records, LocalDate(2025, 12, 31))
+
+        assertEquals(YearlyOverview.Cell(24, 12.0, true), overview.rows[0].sum)
+        assertEquals(YearlyOverview.Cell(18, 12.0, true), overview.rows[1].sum)
+        assertEquals(
+            listOf(YearlyOverview.Cell(36, 24.0, true), YearlyOverview.Cell(6, 6.0, true)),
+            overview.total.cells,
+        )
+        assertEquals(YearlyOverview.Cell(42, 24.0, true), overview.total.sum)
+        assertEquals(6.0, overview.total.ratioToFirst(1)!!, 1e-9)
+    }
 }

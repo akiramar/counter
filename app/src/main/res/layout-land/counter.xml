@@ -16,13 +16,24 @@
       android:layout_weight="0.91"
       android:orientation="vertical">
 
+  <com.google.android.material.button.MaterialButton
+      android:id="@+id/clickTimeButton"
+      style="@style/Widget.Material3.Button.TextButton.Icon"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_alignParentTop="true"
+      android:layout_centerHorizontal="true"
+      android:textSize="16sp"
+      app:icon="@drawable/ic_time"
+      tools:text="2026-12-26 15:40" />
+
     <FrameLayout
         android:id="@+id/counterFrame"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_above="@+id/updateTimestampLabel"
+        android:layout_below="@+id/clickTimeButton"
         android:layout_alignParentStart="true"
-        android:layout_alignParentTop="true"
         android:layout_alignParentEnd="true">
 
       <TextView

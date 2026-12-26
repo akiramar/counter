@@ -7,11 +7,36 @@ data class YearlyOverview(
     val counterNames: List<String>,
     val rows: List<Row>,
 ) {
-    /** [cells] are in the order of [counterNames]. A cell is null if its counter didn't exist that year. */
+    /** All years together. */
+    val total: Row
+        get() =
+            Row(
+                null,
+                counterNames.indices.map { index ->
+                    val years = rows.mapNotNull { it.cells[index] }
+                    if (years.isEmpty()) {
+                        null
+                    } else {
+                        Cell(years.sumOf { it.total }, years.sumOf { it.months }, years.any { it.hasSummary })
+                    }
+                },
+            )
+
+    /** [cells] are in the order of [counterNames]. [year] is null for all years together. A cell is null if its counter didn't exist that year. */
     data class Row(
-        val year: Int,
+        val year: Int?,
         val cells: List<Cell?>,
     ) {
+        /** All counters together. Those that started later don't shorten the time the average is taken over. */
+        val sum: Cell?
+            get() {
+                val present = cells.filterNotNull()
+                if (present.isEmpty()) {
+                    return null
+                }
+                return Cell(present.sumOf { it.total }, present.maxOf { it.months }, present.any { it.hasSummary })
+            }
+
         /** The first counter's total divided by that of the counter at [index], if there is anything to divide. */
         fun ratioToFirst(index: Int): Double? {
             val first = cells[0] ?: return null
@@ -34,7 +59,7 @@ data class YearlyOverview(
          * Months that are only partly covered, at the start or now, count as a fraction by days.
          */
         fun of(counterNames: List<String>, records: List<CounterRecord>, today: LocalDate): YearlyOverview {
-            val byCounter = records.groupBy { it.counterName }
+            val byCounter = records.filter { it.counterName in counterNames }.groupBy { it.counterName }
             val starts = byCounter.mapValues { (_, own) -> own.minOf(::startOf) }
             val firstYear = starts.values.minOrNull()?.year ?: return YearlyOverview(counterNames, emptyList())
 

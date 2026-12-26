@@ -8,10 +8,13 @@ import android.util.Log
 import android.widget.Toast
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
+import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.repository.CounterCsv
 import me.tsukanov.counter.repository.ImportPlan
+import me.tsukanov.counter.repository.YearlyCounters
 import org.joda.time.DateTime
+import org.joda.time.YearMonth
 import java.io.IOException
 
 /**
@@ -70,15 +73,56 @@ class CounterImport(
             return
         }
 
+        val split = YearlyCounters.split(parsed.counters, YearMonth.now())
+        if (split.summaries.isEmpty()) {
+            importCounters(parsed.counters, parsed.invalidRows)
+            return
+        }
+
+        val names = split.summaries.map { it.counterName }.distinct().sorted().joinToString()
+        AlertDialog.Builder(activity)
+            .setMessage(activity.getString(R.string.import_yearly_message, split.summaries.size, names))
+            .setPositiveButton(R.string.import_yearly_merge) { d: DialogInterface?, id: Int ->
+                applySummaries(split.summaries)
+                if (split.others.isEmpty()) {
+                    showSummary(listOf(yearlyLine(split.summaries)), parsed.invalidRows)
+                } else {
+                    importCounters(split.others, parsed.invalidRows, listOf(yearlyLine(split.summaries)))
+                }
+            }.setNegativeButton(R.string.import_yearly_separate) { d: DialogInterface?, id: Int ->
+                importCounters(parsed.counters, parsed.invalidRows)
+            }.setNeutralButton(R.string.dialog_button_cancel, null)
+            .create()
+            .show()
+    }
+
+    private fun yearlyLine(summaries: List<CounterRecord.Summary>): String =
+        activity.getString(R.string.import_summary_yearly, summaries.size)
+
+    private fun applySummaries(summaries: List<CounterRecord.Summary>) {
+        val storage = CounterApplication.component!!.localStorage()!!
+        val existingNames = storage.readAll(false).map { it!!.name }
+        for (name in summaries.map { it.counterName }.distinct() - existingNames.toSet()) {
+            storage.write(IntegerCounter(name))
+        }
+        summaries.forEach(storage::writeSummary)
+        onImported()
+    }
+
+    private fun importCounters(
+        counters: List<IntegerCounter>,
+        invalidRows: Int,
+        doneLines: List<String> = emptyList(),
+    ) {
         val existingNames =
             CounterApplication.component!!
                 .localStorage()!!
                 .readAll(false)
                 .mapNotNull { it?.name }
                 .toSet()
-        val plan = CounterCsv.plan(parsed.counters, existingNames)
+        val plan = CounterCsv.plan(counters, existingNames)
         if (plan.clashing.isEmpty()) {
-            apply(plan, replace = false, parsed.invalidRows)
+            apply(plan, replace = false, invalidRows, doneLines)
             return
         }
 
@@ -90,15 +134,15 @@ class CounterImport(
                     plan.clashing.size,
                 ),
             ).setPositiveButton(R.string.import_clash_replace) { d: DialogInterface?, id: Int ->
-                apply(plan, replace = true, parsed.invalidRows)
+                apply(plan, replace = true, invalidRows, doneLines)
             }.setNegativeButton(R.string.import_clash_keep) { d: DialogInterface?, id: Int ->
-                apply(plan, replace = false, parsed.invalidRows)
+                apply(plan, replace = false, invalidRows, doneLines)
             }.setNeutralButton(R.string.dialog_button_cancel, null)
             .create()
             .show()
     }
 
-    private fun apply(plan: ImportPlan, replace: Boolean, invalidRows: Int) {
+    private fun apply(plan: ImportPlan, replace: Boolean, invalidRows: Int, doneLines: List<String>) {
         val storage = CounterApplication.component!!.localStorage()!!
         val now = DateTime()
         val written = if (replace) plan.new + plan.clashing else plan.new
@@ -108,7 +152,7 @@ class CounterImport(
         }
         onImported()
 
-        val lines = mutableListOf(activity.getString(R.string.import_summary_added, plan.new.size))
+        val lines = (doneLines + activity.getString(R.string.import_summary_added, plan.new.size)).toMutableList()
         if (plan.clashing.isNotEmpty()) {
             val clashLine = if (replace) R.string.import_summary_replaced else R.string.import_summary_kept
             lines.add(activity.getString(clashLine, plan.clashing.size))

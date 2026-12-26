@@ -1,7 +1,9 @@
 package me.tsukanov.counter.repository
 
+import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
+import org.joda.time.DateTime
 import java.io.IOException
 
 interface CounterStorage<T> {
@@ -20,11 +22,11 @@ interface CounterStorage<T> {
     fun first(): T?
 
     /**
-     * Records a click of [delta] (+1 or -1) made now, and returns the counter with its new value. A click that
+     * Records a click of [delta] (+1 or -1) made at [at], and returns the counter with its new value. A click that
      * would take the counter out of the allowed range isn't recorded.
      */
     @Throws(MissingCounterException::class)
-    fun click(counterIdentifier: Any, delta: Int): T
+    fun click(counterIdentifier: Any, delta: Int, at: DateTime = DateTime()): T
 
     /**
      * Saves provided counter in storage. If its value differs from the sum of its records, the difference is
@@ -45,10 +47,19 @@ interface CounterStorage<T> {
     /** Retrieves records of all counters, from the oldest. */
     fun readRecords(): List<CounterRecord>
 
+    /** Retrieves groups of counters, sorted by name. */
+    fun readGroups(): List<CounterGroup>
+
+    /** Saves a new group, or changes the one with the same ID. */
+    fun writeGroup(group: CounterGroup)
+
+    /** Deletes a group. Its counters stay. */
+    fun deleteGroup(id: Long)
+
     /** Deletes counter with a specified identifier, along with its records.  */
     fun delete(counterIdentifier: Any)
 
-    /** Removes all stored counters and records.  */
+    /** Removes all stored counters, records and groups.  */
     fun wipe()
 
     /** Exports all counters into CSV formatted string.  */

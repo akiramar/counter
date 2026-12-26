@@ -32,6 +32,7 @@ import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import me.tsukanov.counter.view.dialogs.DeleteDialog
 import me.tsukanov.counter.view.dialogs.EditDialog
 import org.apache.commons.text.StringSubstitutor
+import org.joda.time.DateTime
 import org.joda.time.format.DateTimeFormat
 import java.util.Locale
 import java.util.Map
@@ -46,10 +47,21 @@ class CounterFragment : Fragment() {
 
     private var counterLabel: TextView? = null
     private var updateTimestampLabel: TextView? = null
+    private var clickTimeButton: Button? = null
     private var incrementButton: Button? = null
     private var decrementButton: Button? = null
 
     private var counter: IntegerCounter? = null
+
+    /** When the next click was made, or null for the moment it is made. */
+    private var clickTime: DateTime? = null
+    private val clickTimeRefresh =
+        object : Runnable {
+            override fun run() {
+                updateClickTime()
+                clickTimeButton?.postDelayed(this, CLICK_TIME_REFRESH_INTERVAL)
+            }
+        }
 
     private var soundPool: SoundPool? = null
     private var incrementSound = 0
@@ -97,6 +109,7 @@ class CounterFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        clickTimeRefresh.run()
 
         // SoundPool can play the same short sound again before the previous one has finished
         val attributes =
@@ -113,6 +126,7 @@ class CounterFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
+        clickTimeButton?.removeCallbacks(clickTimeRefresh)
 
         soundPool?.release()
         soundPool = null
@@ -132,6 +146,14 @@ class CounterFragment : Fragment() {
         if (sharedPrefs!!.getBoolean(SharedPrefKeys.HIDE_CONTROLS.key, false)) {
             incrementButton!!.visibility = View.GONE
             decrementButton!!.visibility = View.GONE
+        }
+
+        clickTimeButton = view.findViewById(R.id.clickTimeButton)
+        clickTimeButton!!.setOnClickListener { v: View? ->
+            ClickTimePicker(requireContext()) {
+                clickTime = it
+                updateClickTime()
+            }.show(clickTime ?: DateTime())
         }
 
         updateTimestampLabel = view.findViewById(R.id.updateTimestampLabel)
@@ -303,12 +325,21 @@ class CounterFragment : Fragment() {
         updateInterface()
     }
 
+    private fun updateClickTime() {
+        val time = (clickTime ?: DateTime()).toString("yyyy-MM-dd HH:mm")
+        clickTimeButton?.text = if (clickTime == null) time else getString(R.string.click_time_picked, time)
+    }
+
     private fun click(delta: Int) {
         try {
-            counter = CounterApplication.component!!.localStorage()!!.click(counter!!.name, delta)
+            counter =
+                CounterApplication.component!!.localStorage()!!.click(counter!!.name, delta, clickTime ?: DateTime())
         } catch (e: MissingCounterException) {
             Log.e(TAG, "Unable to record a click", e)
         }
+        // So that a forgotten earlier time can't end up on later clicks
+        clickTime = null
+        updateClickTime()
     }
 
     private fun reset() {
@@ -380,6 +411,7 @@ class CounterFragment : Fragment() {
 
         const val DEFAULT_VALUE: Int = 0
         private const val DEFAULT_VIBRATION_DURATION: Long = 30 // Milliseconds
+        private const val CLICK_TIME_REFRESH_INTERVAL: Long = 1_000 // Milliseconds
         private const val MAX_SOUND_STREAMS = 4
         private const val SWIPE_DISTANCE_DP = 48
 

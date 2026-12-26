@@ -7,6 +7,8 @@
   <string name="plus" translatable="false">+</string>
   <string name="minus" translatable="false">-</string>
   <string name="last_update_timestamp">Last changed at {timestamp}</string>
+  <string name="click_time_now">Now</string>
+  <string name="click_time_picked">Next click: %s</string>
 
   <!-- Menu -->
   <string name="menu_counters_list">Open the list of counters</string>
@@ -75,11 +77,23 @@
   <!-- Overview -->
   <string name="overview_title">Overview</string>
   <string name="overview_year">Year</string>
-  <string name="overview_total">Total</string>
-  <string name="overview_monthly">Per month</string>
-  <string name="overview_ratio">Ratio</string>
-  <string name="overview_legend">* Includes a yearly total entered without detailed times.</string>
-  <string name="overview_empty">Nothing has been counted yet. Tap + to enter totals from earlier years.</string>
+  <string name="overview_sum">Sum</string>
+  <string name="overview_all_years">All</string>
+  <string name="overview_per_month">%s/mo</string>
+  <string name="overview_legend">/mo: average per month\n* Includes a yearly total entered without detailed times.</string>
+  <string name="overview_empty">Put counters that belong together into a group to see them by year, add them up and compare them.</string>
+  <string name="overview_ungrouped">Not in any group: %s</string>
+  <string name="group_new">New group</string>
+  <string name="group_edit">Edit group</string>
+  <string name="group_edit_named">Edit group %s</string>
+  <string name="group_name">Name (optional)</string>
+  <string name="group_counters">Counters in this group</string>
+  <string name="group_sum">Add them up</string>
+  <string name="group_ratio">Show their ratio</string>
+  <string name="group_empty">Nothing has been counted in this group yet.</string>
+  <string name="group_no_counters">Pick at least one counter.</string>
+  <string name="group_delete">Delete group</string>
+  <string name="group_delete_confirmation">Delete this group? Its counters and records will stay.</string>
   <string name="summary_title">Enter a yearly total</string>
   <string name="summary_counter">Counter</string>
   <string name="summary_year">Year</string>
@@ -95,10 +109,14 @@
   </plurals>
   <string name="import_clash_replace">Replace</string>
   <string name="import_clash_keep">Keep current</string>
+  <string name="import_yearly_message">The file has %1$d counters named by year. Merge them into yearly totals of: %2$s? Totals already entered for the same years will be replaced.</string>
+  <string name="import_yearly_merge">Merge by year</string>
+  <string name="import_yearly_separate">Keep separate</string>
   <string name="import_summary_title">Import finished</string>
   <string name="import_summary_added">Added: %d</string>
   <string name="import_summary_replaced">Replaced: %d</string>
   <string name="import_summary_kept">Kept current: %d</string>
+  <string name="import_summary_yearly">Yearly totals imported: %d</string>
   <string name="import_summary_invalid">Rows that couldn\'t be read: %d</string>
   <string name="import_nothing_found">No counters found in this file.</string>
 
@@ -115,6 +133,7 @@
   <string name="toast_wipe_success">All counters have been deleted.</string>
   <string name="toast_reset_all_success">All counters have been reset.</string>
   <string name="toast_delete_success">Counter \"{name}\" has been deleted.</string>
+  <string name="toast_future_time">Pick a time that isn\'t in the future.</string>
   <string name="toast_name_taken">A counter with this name already exists.</string>
   <string name="toast_records_exported">Exported records: %d</string>
   <string name="toast_unable_to_modify">Something went wrong while updating the counter. Sorry!</string>
