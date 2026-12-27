@@ -25,6 +25,40 @@
       android:layout_marginStart="16dp"
       android:layout_marginEnd="16dp" />
 
+  <LinearLayout
+      android:id="@+id/severalSum"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
+      android:paddingStart="16dp"
+      android:paddingTop="8dp"
+      android:paddingEnd="16dp"
+      android:paddingBottom="4dp">
+
+    <TextView
+        android:id="@+id/severalSumName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="?attr/colorPrimary"
+        android:textSize="22sp"
+        tools:text="In the room" />
+
+    <TextView
+        android:id="@+id/severalSumValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:textColor="?attr/colorPrimary"
+        android:textSize="40sp"
+        android:textStyle="bold"
+        tools:text="12" />
+
+  </LinearLayout>
+
   <ScrollView
       android:layout_width="match_parent"
       android:layout_height="0dp"

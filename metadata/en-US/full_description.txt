@@ -6,7 +6,7 @@ Counter+ is a simple tally counter that also remembers when you counted. Keep as
 * Pick a past date and time for something you forgot
 * Give a counter its own step, such as 5 or 10
 * Use the volume keys or the home screen widget to count by one step
-* Show several counters on one screen
+* Show one counter, or all counters of a group on one screen
 * Set a goal per day, month, year or in total, and see how far you are
 * Add a note to a record
 
@@ -16,11 +16,13 @@ Counter+ is a simple tally counter that also remembers when you counted. Keep as
 * All records in a table, summed by day, month or year if you like
 * Edit or delete any record
 * Put counters into groups to add them up or compare them
+* Give each counter in a group a factor, so that entered minus left shows how many people are in the room
 * Drag counters and groups into your own order
 
 <b>Keep your data</b>
 * Export to CSV, and import counters or yearly totals from CSV
 * Back up everything to one file and restore it on another phone
+* Let the app save a backup to your folder on its own, at most once a day
 
 There are no ads, no tracking and no internet access. Everything stays on your device.
 

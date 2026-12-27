@@ -24,6 +24,7 @@ import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.WholeRatio
 import me.tsukanov.counter.domain.YearlyOverview
+import me.tsukanov.counter.view.GroupNumbers
 import me.tsukanov.counter.view.Themes
 import me.tsukanov.counter.view.dialogs.InfoDialog
 import me.tsukanov.counter.view.dialogs.SummaryDialog
@@ -156,7 +157,7 @@ class OverviewActivity : MenuActivity() {
                 group.name,
                 YearlyOverview.of(group.counterNames, records, LocalDate.now()),
                 target,
-                showSum = group.showSum && severalCounters,
+                sumOf = group.takeIf { it.hasSum },
                 showRatio = group.showRatio && severalCounters,
             )
         view.findViewById<View>(R.id.groupInfo).apply {
@@ -176,7 +177,7 @@ class OverviewActivity : MenuActivity() {
         overview: YearlyOverview,
         target: Intent,
         headers: List<String> = overview.counterNames,
-        showSum: Boolean = false,
+        sumOf: CounterGroup? = null,
         showRatio: Boolean = false,
     ): View {
         val view = layoutInflater.inflate(R.layout.overview_group, container, false)
@@ -191,22 +192,23 @@ class OverviewActivity : MenuActivity() {
         }
         if (overview.rows.isNotEmpty()) {
             val table = view.findViewById<TableLayout>(R.id.groupTable)
-            addHeader(table, headers, showSum, showRatio)
-            overview.rows.forEach { addRow(table, target, it, showSum, showRatio) }
-            if (overview.rows.size > 1) {
-                addRow(table, target, overview.total, showSum, showRatio)
+            addHeader(table, headers, sumOf, showRatio)
+            overview.rows.forEach { addRow(table, target, it, sumOf, showRatio) }
+            // The amount at the start is only in the row for all years
+            if (overview.rows.size > 1 || (sumOf != null && sumOf.sumStart.signum() != 0)) {
+                addRow(table, target, overview.total, sumOf, showRatio)
             }
         }
         container.addView(view)
         return view
     }
 
-    private fun addHeader(table: TableLayout, names: List<String>, showSum: Boolean, showRatio: Boolean) {
+    private fun addHeader(table: TableLayout, names: List<String>, sumOf: CounterGroup?, showRatio: Boolean) {
         val row = TableRow(this)
         row.addView(text(getString(R.string.overview_year), secondary = true, gravity = Gravity.START))
         names.forEach { row.addView(text(it, bold = true)) }
-        if (showSum) {
-            row.addView(text(getString(R.string.overview_sum), bold = true))
+        if (sumOf != null) {
+            row.addView(text(GroupNumbers.sumName(this, sumOf), bold = true))
         }
         if (showRatio) {
             row.addView(text(names.joinToString(" : "), bold = true))
@@ -218,7 +220,7 @@ class OverviewActivity : MenuActivity() {
         table: TableLayout,
         records: Intent,
         row: YearlyOverview.Row,
-        showSum: Boolean,
+        sumOf: CounterGroup?,
         showRatio: Boolean,
     ) {
         val view = TableRow(this)
@@ -230,8 +232,8 @@ class OverviewActivity : MenuActivity() {
             text(row.year?.toString() ?: getString(R.string.overview_all_years), bold = true, gravity = Gravity.START),
         )
         row.cells.forEach { view.addView(number(it)) }
-        if (showSum) {
-            view.addView(number(row.sum))
+        if (sumOf != null) {
+            view.addView(sum(sumOf, row))
         }
         if (showRatio) {
             view.addView(text(formatRatio(row)))
@@ -244,8 +246,24 @@ class OverviewActivity : MenuActivity() {
         if (cell == null) {
             return text(NOTHING)
         }
-        val total = NumberFormat.getIntegerInstance().format(cell.total) + if (cell.hasSummary) SUMMARY_MARK else ""
-        val average = getString(R.string.overview_per_month, decimals(1).format(cell.monthlyAverage))
+        return number(NumberFormat.getIntegerInstance().format(cell.total), cell.monthlyAverage, cell.hasSummary)
+    }
+
+    /** The sum of a group in one row. The amount at the start is in all years together, but not in the average. */
+    private fun sum(group: CounterGroup, row: YearlyOverview.Row): View {
+        val together = row.sum ?: return text(NOTHING)
+        val totals = group.counterNames.zip(row.cells).associate { (name, cell) -> name to (cell?.total ?: 0) }
+        val counted = group.sumOf(totals)
+        return number(
+            GroupNumbers.format(if (row.year == null) group.balanceOf(totals) else counted),
+            counted.toDouble() / together.months,
+            together.hasSummary,
+        )
+    }
+
+    private fun number(formatted: String, monthlyAverage: Double, hasSummary: Boolean): View {
+        val total = formatted + if (hasSummary) SUMMARY_MARK else ""
+        val average = getString(R.string.overview_per_month, decimals(1).format(monthlyAverage))
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(text(total).apply { setPadding(paddingLeft, paddingTop, paddingRight, 0) })

@@ -15,10 +15,11 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.ListFragment
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
+import me.tsukanov.counter.domain.CounterGroup
+import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.infrastructure.Actions
 import me.tsukanov.counter.infrastructure.BroadcastHelper
 import me.tsukanov.counter.view.dialogs.AddDialog
-import me.tsukanov.counter.view.dialogs.SelectCountersDialog
 
 class CountersListFragment : ListFragment() {
     private var listAdapter: CountersListAdapter? = null
@@ -33,11 +34,8 @@ class CountersListFragment : ListFragment() {
         val addButton = view.findViewById<LinearLayout>(R.id.add_counter)
         addButton.setOnClickListener { v: View? -> showAddDialog() }
 
-        view.findViewById<View>(R.id.show_selected).setOnClickListener {
-            parentFragmentManager.setFragmentResult(SelectCountersDialog.RESULT_SHOW, Bundle.EMPTY)
-        }
-        view.findViewById<View>(R.id.select_counters).setOnClickListener {
-            SelectCountersDialog().show(parentFragmentManager, SelectCountersDialog.TAG)
+        view.findViewById<View>(R.id.new_group).setOnClickListener {
+            parentFragmentManager.setFragmentResult(RESULT_NEW_GROUP, Bundle.EMPTY)
         }
 
         return view
@@ -66,8 +64,15 @@ class CountersListFragment : ListFragment() {
     }
 
     override fun onListItemClick(lv: ListView, v: View, position: Int, id: Long) {
-        BroadcastHelper(this.requireContext())
-            .sendSelectCounterBroadcast(listAdapter!!.getItem(position)!!.name)
+        when (val item = listAdapter!!.getItem(position)) {
+            is CounterGroup ->
+                parentFragmentManager.setFragmentResult(
+                    RESULT_SHOW_GROUP,
+                    Bundle().apply { putLong(RESULT_GROUP_ID, item.id!!) },
+                )
+
+            is IntegerCounter -> BroadcastHelper(requireContext()).sendSelectCounterBroadcast(item.name)
+        }
     }
 
     private fun updateList() {
@@ -77,13 +82,9 @@ class CountersListFragment : ListFragment() {
 
         val storage = CounterApplication.component!!.localStorage()!!
         val counters = storage.readAll(false)
-        view?.findViewById<View>(R.id.show_selected)?.visibility =
-            if (storage.readShown().size > 1) View.VISIBLE else View.GONE
-
-        listAdapter = CountersListAdapter(requireActivity())
-        for (c in counters) {
-            listAdapter!!.add(c)
-        }
+        listAdapter = CountersListAdapter(requireActivity(), counters.associate { it!!.name to it.value.toLong() })
+        listAdapter!!.addAll(storage.readGroups().filter { it.counterNames.isNotEmpty() })
+        listAdapter!!.addAll(counters)
         setListAdapter(listAdapter)
     }
 
@@ -103,5 +104,12 @@ class CountersListFragment : ListFragment() {
 
     companion object {
         private val TAG: String = CountersListFragment::class.java.simpleName
+
+        /** Asks to open the screen with the counters of the group [RESULT_GROUP_ID]. */
+        const val RESULT_SHOW_GROUP: String = "showGroup"
+        const val RESULT_GROUP_ID: String = "groupId"
+
+        /** Asks to open the screen for a new group. */
+        const val RESULT_NEW_GROUP: String = "newGroup"
     }
 }

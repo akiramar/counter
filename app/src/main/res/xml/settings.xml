@@ -80,6 +80,16 @@
         android:key="restore"
         android:summary="@string/settings_restore_summary"
         android:title="@string/settings_restore_title" />
+    <CheckBoxPreference
+        android:defaultValue="false"
+        android:icon="@drawable/ic_backup"
+        android:key="autoBackup"
+        android:title="@string/auto_backup_title" />
+    <Preference
+        android:dependency="autoBackup"
+        android:icon="@drawable/ic_folder"
+        android:key="autoBackupFolder"
+        android:title="@string/auto_backup_folder" />
   </PreferenceCategory>
 
 </PreferenceScreen>

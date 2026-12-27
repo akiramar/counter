@@ -13,6 +13,7 @@ import me.tsukanov.counter.R
 import me.tsukanov.counter.domain.CountPeriod
 import me.tsukanov.counter.domain.HistoryStats
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
+import me.tsukanov.counter.view.GroupNumbers
 import org.joda.time.DateTime
 import java.text.NumberFormat
 
@@ -62,11 +63,17 @@ class InfoDialog : DialogFragment() {
     private fun groupRows(): List<Pair<Int, String>> {
         val id = requireArguments().getLong(ARGUMENT_GROUP_ID)
         val group = storage.readGroups().find { it.id == id } ?: return emptyList()
-        val stats = statsOf(group.counterNames)
+        val records = storage.readRecords(group.counterNames)
+        val stats = HistoryStats.of(records)
+        val totals = records.groupBy { it.counterName }.mapValues { (_, own) -> own.sumOf { it.value.toLong() } }
         return listOfNotNull(
             R.string.dialog_edit_name to group.name,
-            R.string.group_counters to group.counterNames.joinToString(),
-            (R.string.overview_sum to format(stats.total)).takeIf { group.showSum && group.counterNames.size > 1 },
+            R.string.group_counters to GroupNumbers.describe(group),
+            (R.string.group_sum_start to GroupNumbers.format(group.sumStart))
+                .takeIf { group.hasSum && group.sumStart.signum() != 0 },
+            (R.string.overview_sum to listOf(group.sumName, GroupNumbers.format(group.balanceOf(totals))))
+                .takeIf { group.hasSum }
+                ?.let { (label, sum) -> label to sum.filter { it.isNotEmpty() }.joinToString(": ") },
         ) + history(group.created, stats) + (R.string.note to group.note.ifEmpty { NOTHING })
     }
 

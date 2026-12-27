@@ -15,11 +15,13 @@ import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
 import me.tsukanov.counter.domain.CountChart
+import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.domain.RecordGrouping
 import me.tsukanov.counter.domain.RecordGrouping.Row
 import me.tsukanov.counter.domain.RecordOrder
 import me.tsukanov.counter.domain.RecordOrder.Column
+import me.tsukanov.counter.view.GroupNumbers
 import me.tsukanov.counter.view.Themes
 import me.tsukanov.counter.view.dialogs.RecordDialog
 import org.joda.time.DateTime
@@ -118,20 +120,20 @@ class RecordsActivity : MenuActivity() {
     private fun showRecords() {
         val storage = CounterApplication.component!!.localStorage()!!
         val counterName = intent.getStringExtra(EXTRA_COUNTER_NAME)
-        val (title, names, showSum) =
+        val (title, names, sumOf) =
             if (counterName != null) {
                 if (storage.readAll(false).none { it!!.name == counterName }) {
                     finish()
                     return
                 }
-                Triple(counterName, listOf(counterName), false)
+                Triple(counterName, listOf(counterName), null)
             } else {
                 val group = storage.readGroups().find { it.id == intent.getLongExtra(EXTRA_GROUP_ID, -1) }
                 if (group == null) {
                     finish()
                     return
                 }
-                Triple(group.name, group.counterNames, group.showSum && group.counterNames.size > 1)
+                Triple(group.name, group.counterNames, group.takeIf { it.hasSum })
             }
         val shownPeriod =
             hour?.let { getString(R.string.chart_hour, it) }
@@ -147,7 +149,7 @@ class RecordsActivity : MenuActivity() {
         val records =
             storage.readRecords(names).filter(::isShown)
         adapter.counterNames = names
-        adapter.showSum = showSum
+        adapter.sumOf = sumOf
         adapter.clear()
         adapter.addAll(grouping.rows(records, order, toggledGroups))
     }
@@ -167,7 +169,9 @@ class RecordsActivity : MenuActivity() {
 
     private inner class RecordsAdapter : ArrayAdapter<Row>(this, 0) {
         var counterNames = emptyList<String>()
-        var showSum = false
+
+        /** The group whose sum is shown, if there is one. */
+        var sumOf: CounterGroup? = null
 
         override fun getViewTypeCount(): Int = 2
 
@@ -186,13 +190,17 @@ class RecordsActivity : MenuActivity() {
             view.findViewById<TextView>(R.id.groupArrow).text = if (group.expanded) "▾" else "▸"
             view.findViewById<TextView>(R.id.groupPeriod).text = periodName(group)
 
-            val totals = counterNames.map { it to (group.totals[it] ?: 0) }
+            val totals = counterNames.map { it to (group.totals[it] ?: 0).toString() }
+            val sum =
+                sumOf?.let {
+                    val byCounter = group.totals.mapValues { (_, total) -> total.toLong() }
+                    GroupNumbers.sumName(context, it) to GroupNumbers.format(it.sumOf(byCounter))
+                }
             view.findViewById<TextView>(R.id.groupTotal).text =
-                if (totals.size == 1) {
-                    totals[0].second.toString()
+                if (totals.size == 1 && sum == null) {
+                    totals[0].second
                 } else {
-                    val sum = getString(R.string.overview_sum) to group.totals.values.sum()
-                    (if (showSum) totals + sum else totals).joinToString(" · ") { (name, total) -> "$name $total" }
+                    (totals + listOfNotNull(sum)).joinToString(" · ") { (name, total) -> "$name $total" }
                 }
 
             ViewCompat.setStateDescription(

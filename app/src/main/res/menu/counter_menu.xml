@@ -25,7 +25,7 @@
 
   <item
     android:id="@+id/menu_info"
-    android:icon="@drawable/ic_about"
+    android:icon="@drawable/ic_info"
     android:orderInCategory="4"
     android:title="@string/counter_info"
     app:showAsAction="never" />

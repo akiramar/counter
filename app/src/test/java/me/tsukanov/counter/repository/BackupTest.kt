@@ -23,6 +23,7 @@ import org.mockito.Mockito
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.math.BigDecimal
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
@@ -43,8 +44,18 @@ class BackupTest {
             CounterGroup(null, "Both", listOf("P \"č\", 1", "R"), showSum = false, showRatio = true, note = "Why"),
         )
         storage.writeDetails("R", "Two\nlines \"č\"", 20, Goal(8, CountPeriod.DAY))
-        storage.writeGroup(CounterGroup(null, "One", listOf("R"), showSum = true, showRatio = false))
-        storage.writeShown(listOf("R", "Empty"))
+        storage.writeGroup(
+            CounterGroup(
+                null,
+                "One",
+                listOf("R"),
+                showSum = true,
+                showRatio = false,
+                factors = mapOf("R" to BigDecimal("-1.5")),
+                sumName = "Left",
+                sumStart = BigDecimal(100),
+            ),
+        )
         storage.writeOrder(listOf("R", "P \"č\", 1"))
         storage.writeGroupOrder(storage.readGroups().map { it.id!! }.reversed())
         val edit = prefs.edit()
@@ -55,7 +66,6 @@ class BackupTest {
     private fun everything() = listOf(
         storage.readAll(false).map { Triple(it.name, it.value, it.lastUpdatedDate) },
         storage.readRecords(),
-        storage.readShown(),
         storage.readGroups(),
         storage.readAll(false).map { storage.readDetails(it.name) },
     )
@@ -160,7 +170,6 @@ class BackupTest {
         assertTrue(storage.readAll(false).all { storage.readDetails(it.name) == CounterDetails("", null) })
         assertTrue(storage.readGroups().all { it.note.isEmpty() && it.created == null })
         assertTrue(storage.readRecords().all { it.note.isEmpty() })
-        assertTrue(storage.readShown().isEmpty())
         assertEquals(old.getValue("records"), storage.readTables().rows.getValue("records").map { it - "note" })
     }
 

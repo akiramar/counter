@@ -47,14 +47,17 @@ data class Backup(
             .toString()
     }
 
-    /** Replaces all settings. The ones that aren't in the backup return to their defaults. */
+    /**
+     * Replaces all settings. The ones that aren't in the backup return to their defaults, except that an older backup
+     * doesn't turn automatic backups off.
+     */
     fun restoreSettings(prefs: SharedPreferences) {
         prefs.edit {
             for (key in SharedPrefKeys.entries) {
                 when (val value = settings[key.key]) {
                     is Boolean -> putBoolean(key.key, value)
                     is String -> putString(key.key, value)
-                    else -> remove(key.key)
+                    else -> if (key != SharedPrefKeys.AUTO_BACKUP) remove(key.key)
                 }
             }
         }

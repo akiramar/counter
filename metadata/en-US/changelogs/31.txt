@@ -1,0 +1,4 @@
+* Open a group from the menu to count with all its counters on one screen. This replaces the selection of counters.
+* Give counters in a group a factor, so that entered minus left shows how many are in the room. Name the result and set what it starts with.
+* Automatic backup to a folder you choose, at most once a day.
+* Rotating the screen no longer returns to the counter opened from the widget.

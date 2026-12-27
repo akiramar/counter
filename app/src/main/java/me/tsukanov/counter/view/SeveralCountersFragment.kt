@@ -1,8 +1,12 @@
 package me.tsukanov.counter.view
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -10,23 +14,55 @@ import android.widget.TextView
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
+import me.tsukanov.counter.activities.GroupActivity
+import me.tsukanov.counter.domain.CountPeriod
+import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.infrastructure.BroadcastHelper
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import org.joda.time.LocalDate
 
-/** Counts with several counters on one screen, each with its own amount to add. */
+/** Counts with all counters of a group on one screen, each with its own amount to add. */
 class SeveralCountersFragment : CountingFragment() {
     private val storage get() = CounterApplication.component!!.localStorage()!!
+    private val groupId get() = requireArguments().getLong(ARGUMENT_GROUP_ID)
+    private var group: CounterGroup? = null
+    private var sumView: TextView? = null
     private var rows = emptyList<Row>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setHasOptionsMenu(true)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        inflater.inflate(R.menu.several_menu, menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId != R.id.menu_edit_group) {
+            return super.onOptionsItemSelected(item)
+        }
+        startActivity(
+            Intent(requireContext(), GroupActivity::class.java).putExtra(GroupActivity.EXTRA_GROUP_ID, groupId),
+        )
+        return true
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val view = inflater.inflate(R.layout.several_counters, container, false)
         setUpTimeAndPeriod(view)
 
+        // It is missing if it was deleted in the meantime
+        group = storage.readGroups().find { it.id == groupId }
+        view.findViewById<View>(R.id.severalSum).visibility = if (group?.hasSum == true) View.VISIBLE else View.GONE
+        view.findViewById<TextView>(R.id.severalSumName).text =
+            group?.let { GroupNumbers.sumName(requireContext(), it) }
+        sumView = view.findViewById(R.id.severalSumValue)
+
         val list = view.findViewById<LinearLayout>(R.id.severalRows)
         rows =
-            storage.readShown().map { name ->
+            group?.counterNames.orEmpty().map { name ->
                 val rowView = inflater.inflate(R.layout.several_counters_row, list, false)
                 list.addView(rowView)
                 Row(rowView, storage.read(name)!!)
@@ -37,13 +73,19 @@ class SeveralCountersFragment : CountingFragment() {
 
     override fun updateInterface() {
         shownDay = LocalDate()
-        rows.forEach(Row::update)
+        val totals = rows.associate { it.name to it.update().toLong() }
+        // What there was at the start belongs only to all time
+        sumView?.text =
+            group?.let {
+                GroupNumbers.format(if (period == CountPeriod.TOTAL) it.balanceOf(totals) else it.sumOf(totals))
+            }
     }
 
     private inner class Row(
         view: View,
         private var counter: IntegerCounter,
     ) {
+        val name: String get() = counter.name
         private val total: TextView = view.findViewById(R.id.severalTotal)
         private val amount: AmountInput
         private val goalProgress: GoalProgress
@@ -65,10 +107,13 @@ class SeveralCountersFragment : CountingFragment() {
             amount = AmountInput(view, details.step, { canAdd(counter, it) }, ::add)
         }
 
-        fun update() {
-            total.text = storage.sum(counter.name, period, shownDay!!).toString()
+        /** Returns the shown total. */
+        fun update(): Int {
+            val shown = storage.sum(counter.name, period, shownDay!!)
+            total.text = shown.toString()
             goalProgress.update(counter.name, shownDay!!)
             amount.update()
+            return shown
         }
 
         private fun add(added: Int) {
@@ -82,7 +127,12 @@ class SeveralCountersFragment : CountingFragment() {
         }
     }
 
-    private companion object {
-        val TAG: String = SeveralCountersFragment::class.java.simpleName
+    companion object {
+        private val TAG: String = SeveralCountersFragment::class.java.simpleName
+        private const val ARGUMENT_GROUP_ID = "groupId"
+
+        fun forGroup(id: Long): SeveralCountersFragment = SeveralCountersFragment().apply {
+            arguments = Bundle().apply { putLong(ARGUMENT_GROUP_ID, id) }
+        }
     }
 }

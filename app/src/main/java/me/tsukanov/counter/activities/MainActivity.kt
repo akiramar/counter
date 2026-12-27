@@ -17,17 +17,21 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.content.edit
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.snackbar.Snackbar
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
+import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.infrastructure.Actions
+import me.tsukanov.counter.infrastructure.AutoBackupJob
 import me.tsukanov.counter.infrastructure.BroadcastHelper
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
 import me.tsukanov.counter.view.CounterFragment
@@ -35,7 +39,6 @@ import me.tsukanov.counter.view.CounterImport
 import me.tsukanov.counter.view.CountersListFragment
 import me.tsukanov.counter.view.SeveralCountersFragment
 import me.tsukanov.counter.view.Themes.Companion.initCurrentTheme
-import me.tsukanov.counter.view.dialogs.SelectCountersDialog
 
 class MainActivity : MenuActivity() {
     private var toolbar: MaterialToolbar? = null
@@ -46,12 +49,25 @@ class MainActivity : MenuActivity() {
     private var selectedCounterFragment: CounterFragment? = null
     private val counterChangeReceiver = CounterChangeReceiver()
 
-    /** Whether to show the selected counters together, if there are enough of them. */
-    private var showsSeveral = true
-    private val backToSeveral =
+    /** The group from which the shown counter was opened. */
+    private var previousGroupId: Long? = null
+    private val backToGroup =
         object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
-                if (isNavigationOpen) closeNavigation() else showSeveral()
+                val group = findGroup(previousGroupId)
+                when {
+                    isNavigationOpen -> closeNavigation()
+                    group != null -> showGroup(group)
+                    else -> isEnabled = false
+                }
+            }
+        }
+    private val newGroup =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val id = result.data?.getLongExtra(GroupActivity.EXTRA_GROUP_ID, -1)
+            if (result.resultCode == RESULT_OK && id != null) {
+                // onResume opens it
+                writeActiveGroup(id)
             }
         }
 
@@ -72,18 +88,18 @@ class MainActivity : MenuActivity() {
 
         if (savedInstanceState == null) {
             importSharedFile(intent)
+            selectCounterFromIntent(intent)
+            AutoBackupJob.run(this) { isInOrder -> if (!isInOrder) warnAboutBackup() }
+        } else {
+            previousGroupId = savedInstanceState.getLong(STATE_PREVIOUS_GROUP, -1).takeIf { it >= 0 }
         }
-        selectCounterFromIntent(intent)
-        savedInstanceState?.let { showsSeveral = it.getBoolean(STATE_SHOWS_SEVERAL) }
 
-        onBackPressedDispatcher.addCallback(this, backToSeveral)
-        supportFragmentManager.setFragmentResultListener(SelectCountersDialog.RESULT_SHOW, this) { _, _ ->
-            val selected = CounterApplication.component!!.localStorage()!!.readShown()
-            if (selected.size > 1) {
-                showSeveral()
-            } else {
-                switchCounter(selected.firstOrNull() ?: findActiveCounter()!!.name)
-            }
+        onBackPressedDispatcher.addCallback(this, backToGroup)
+        supportFragmentManager.setFragmentResultListener(CountersListFragment.RESULT_SHOW_GROUP, this) { _, result ->
+            findGroup(result.getLong(CountersListFragment.RESULT_GROUP_ID))?.let(::showGroup)
+        }
+        supportFragmentManager.setFragmentResultListener(CountersListFragment.RESULT_NEW_GROUP, this) { _, _ ->
+            newGroup.launch(Intent(this, GroupActivity::class.java))
         }
     }
 
@@ -94,7 +110,16 @@ class MainActivity : MenuActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(STATE_SHOWS_SEVERAL, showsSeveral)
+        previousGroupId?.let { outState.putLong(STATE_PREVIOUS_GROUP, it) }
+    }
+
+    private fun warnAboutBackup() {
+        if (isFinishing || isDestroyed) {
+            return
+        }
+        Snackbar.make(navigationLayout!!, R.string.auto_backup_warning, Snackbar.LENGTH_LONG)
+            .setAction(R.string.menu_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }
+            .show()
     }
 
     /** Imports counters from a CSV file opened with or shared to the app. */
@@ -121,7 +146,8 @@ class MainActivity : MenuActivity() {
     private fun selectCounterFromIntent(intent: Intent) {
         val counterName = intent.getStringExtra(BroadcastHelper.EXTRA_COUNTER_NAME) ?: return
         // onResume opens the active counter
-        showsSeveral = false
+        previousGroupId = null
+        writeActiveGroup(null)
         sharedPrefs!!.edit { putString(SharedPrefKeys.ACTIVE_COUNTER.key, counterName) }
     }
 
@@ -143,11 +169,8 @@ class MainActivity : MenuActivity() {
         initCurrentTheme(sharedPrefs!!)
 
         initCountersList()
-        if (showsSeveral && hasSeveral()) {
-            showSeveral()
-        } else {
-            switchCounter(findActiveCounter()!!.name)
-        }
+        val group = findGroup(readActiveGroup())
+        if (group != null) showGroup(group) else switchCounter(findActiveCounter()!!.name)
 
         if (sharedPrefs!!.getBoolean(SharedPrefKeys.KEEP_SCREEN_ON.key, false)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -164,8 +187,9 @@ class MainActivity : MenuActivity() {
 
     private fun switchCounter(counterName: String) {
         this.selectedCounterName = counterName
-        showsSeveral = false
-        backToSeveral.isEnabled = hasSeveral()
+        readActiveGroup()?.let { previousGroupId = it }
+        writeActiveGroup(null)
+        backToGroup.isEnabled = findGroup(previousGroupId) != null
 
         val bundle = Bundle()
         bundle.putString(CounterFragment.COUNTER_NAME_ATTRIBUTE, counterName)
@@ -184,26 +208,38 @@ class MainActivity : MenuActivity() {
         }
     }
 
-    /** Shows the selected counters together. There have to be at least two. */
-    private fun showSeveral() {
-        showsSeveral = true
+    /** Shows all counters of the group together. */
+    private fun showGroup(group: CounterGroup) {
+        writeActiveGroup(group.id)
+        previousGroupId = null
         selectedCounterFragment = null
         // Remembered as the active one when the app is closed
         selectedCounterName = findActiveCounter()!!.name
         supportFragmentManager
             .beginTransaction()
-            .replace(R.id.mainContentFrame, SeveralCountersFragment())
+            .replace(R.id.mainContentFrame, SeveralCountersFragment.forGroup(group.id!!))
             .commitAllowingStateLoss()
 
-        toolbar!!.setTitle(R.string.selected_counters)
-        backToSeveral.isEnabled = false
+        toolbar!!.title = group.name
+        backToGroup.isEnabled = false
 
         if (isNavigationOpen) {
             closeNavigation()
         }
     }
 
-    private fun hasSeveral(): Boolean = CounterApplication.component!!.localStorage()!!.readShown().size > 1
+    /** Finds a group that still exists and has counters. */
+    private fun findGroup(id: Long?): CounterGroup? = id?.let {
+        CounterApplication.component!!.localStorage()!!.readGroups().find {
+            it.id == id && it.counterNames.isNotEmpty()
+        }
+    }
+
+    private fun readActiveGroup(): Long? =
+        sharedPrefs!!.getString(SharedPrefKeys.ACTIVE_GROUP.key, null)?.toLongOrNull()
+
+    private fun writeActiveGroup(id: Long?) =
+        sharedPrefs!!.edit { putString(SharedPrefKeys.ACTIVE_GROUP.key, id?.toString()) }
 
     private fun titleOf(counterName: String): String = try {
         CounterApplication.component!!.localStorage()!!.readDetails(counterName).title(counterName)
@@ -302,6 +338,6 @@ class MainActivity : MenuActivity() {
 
     companion object {
         private val TAG: String = MainActivity::class.java.simpleName
-        private const val STATE_SHOWS_SEVERAL = "showsSeveral"
+        private const val STATE_PREVIOUS_GROUP = "previousGroup"
     }
 }

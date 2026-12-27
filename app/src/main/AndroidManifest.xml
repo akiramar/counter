@@ -85,6 +85,11 @@
         android:name=".widget.CounterWidgetActionReceiver"
         android:exported="false" />
 
+    <service
+        android:name=".infrastructure.AutoBackupJob"
+        android:exported="false"
+        android:permission="android.permission.BIND_JOB_SERVICE" />
+
     <activity
         android:name=".widget.CounterWidgetConfigureActivity"
         android:excludeFromRecents="true"

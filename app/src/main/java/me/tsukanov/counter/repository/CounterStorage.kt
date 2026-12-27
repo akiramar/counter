@@ -44,12 +44,6 @@ interface CounterStorage<T> {
     /** Replaces the note, the step and the goal of a counter. An empty note removes it, and a step can't be below 1. */
     fun writeDetails(counterIdentifier: Any, note: String, step: Int, goal: Goal?)
 
-    /** Retrieves the names of the counters that are shown together, in the order of the list. */
-    fun readShown(): List<String>
-
-    /** Replaces the choice of counters that are shown together. */
-    fun writeShown(names: Collection<String>)
-
     /** Renames a counter, keeping its records. Returns false if the new name is already taken. */
     fun rename(oldName: String, newName: String): Boolean
 
@@ -92,8 +86,8 @@ interface CounterStorage<T> {
     /** Retrieves groups of counters, in the order set by the user or by name. */
     fun readGroups(): List<CounterGroup>
 
-    /** Saves a new group, or changes the one with the same ID. */
-    fun writeGroup(group: CounterGroup)
+    /** Saves a new group, or changes the one with the same ID. Returns its ID. */
+    fun writeGroup(group: CounterGroup): Long
 
     /** Deletes a group. Its counters stay. */
     fun deleteGroup(id: Long)

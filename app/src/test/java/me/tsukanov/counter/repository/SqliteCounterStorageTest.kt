@@ -26,6 +26,7 @@ import org.mockito.Mockito
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.math.BigDecimal
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
@@ -221,6 +222,32 @@ class SqliteCounterStorageTest {
     }
 
     @Test
+    fun groupsKeepTheirFactors() {
+        listOf("In", "Out").forEach { storage.write(IntegerCounter(it)) }
+        storage.writeGroup(
+            CounterGroup(
+                null,
+                "Room",
+                listOf("In", "Out"),
+                showSum = true,
+                showRatio = false,
+                factors = mapOf("In" to BigDecimal("1.0"), "Out" to BigDecimal("-0.25")),
+                sumName = " In the room ",
+                sumStart = BigDecimal("100"),
+            ),
+        )
+        storage.rename("Out", "Left")
+
+        val group = newStorage().readGroups().single()
+        assertEquals(mapOf("Left" to BigDecimal("-0.25")), group.factors)
+        assertEquals("In the room", group.sumName)
+        assertEquals(BigDecimal(100), group.sumStart)
+
+        storage.writeGroup(group.copy(factors = emptyMap(), sumName = "", sumStart = BigDecimal.ZERO))
+        assertTrue(storage.readGroups().single().isPlainSum)
+    }
+
+    @Test
     fun upgradeFromTheFirstVersionKeepsRecords() {
         val file = RuntimeEnvironment.getApplication().getDatabasePath("records.db")
         file.parentFile!!.mkdirs()
@@ -249,21 +276,6 @@ class SqliteCounterStorageTest {
         assertEquals((live as CounterRecord.Click).at, live.added)
         assertEquals(CounterDetails("", null), storage.readDetails("P"))
         assertEquals(listOf("P"), storage.readGroups().single().counterNames)
-    }
-
-    @Test
-    fun shownCountersFollowTheirNames() {
-        listOf("P", "R", "S").forEach { storage.write(IntegerCounter(it)) }
-        assertTrue(storage.readShown().isEmpty())
-
-        storage.writeShown(listOf("S", "P"))
-        assertEquals(listOf("P", "S"), storage.readShown())
-        storage.rename("P", "Q")
-        storage.delete("S")
-        assertEquals(listOf("Q"), storage.readShown())
-
-        storage.writeShown(listOf("R"))
-        assertEquals(listOf("R"), storage.readShown())
     }
 
     @Test
@@ -387,7 +399,6 @@ class SqliteCounterStorageTest {
     fun countersKeepTheOrderSetByTheUser() {
         listOf("A", "B", "C").forEach { storage.write(IntegerCounter(it)) }
         storage.writeGroup(CounterGroup(null, "G", listOf("A", "C"), true, true))
-        storage.writeShown(listOf("A", "B"))
 
         storage.writeOrder(listOf("C", "B", "A"))
         storage.rename("C", "X")
@@ -396,7 +407,6 @@ class SqliteCounterStorageTest {
 
         assertEquals(listOf("X", "B", "A", "D", "E"), newStorage().readAll(false).map { it.name })
         assertEquals(listOf("X", "A"), storage.readGroups().single().counterNames)
-        assertEquals(listOf("B", "A"), storage.readShown())
 
         storage.writeOrder(emptyList())
         assertEquals(listOf("A", "B", "D", "E", "X"), storage.readAll(false).map { it.name })

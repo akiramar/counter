@@ -7,6 +7,7 @@ import dagger.android.DispatchingAndroidInjector
 import me.tsukanov.counter.domain.CounterApplicationComponent
 import me.tsukanov.counter.domain.CounterModule
 import me.tsukanov.counter.domain.DaggerCounterApplicationComponent
+import me.tsukanov.counter.infrastructure.AutoBackupJob
 import javax.inject.Inject
 
 class CounterApplication : Application() {
@@ -29,6 +30,8 @@ class CounterApplication : Application() {
             .build()
 
         appPackageName = applicationContext.packageName
+
+        AutoBackupJob.schedule(this)
 
         DynamicColors.applyToActivitiesIfAvailable(this)
     }

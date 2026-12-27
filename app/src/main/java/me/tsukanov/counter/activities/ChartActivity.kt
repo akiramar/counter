@@ -19,6 +19,7 @@ import me.tsukanov.counter.domain.CountChart
 import me.tsukanov.counter.domain.CountPeriod
 import me.tsukanov.counter.domain.CounterRecord
 import me.tsukanov.counter.view.BarChartView
+import me.tsukanov.counter.view.GroupNumbers
 import me.tsukanov.counter.view.Themes
 import org.joda.time.LocalDate
 import java.text.NumberFormat
@@ -37,6 +38,7 @@ class ChartActivity : MenuActivity() {
 
     private var names = emptyList<String>()
     private var addsUp = false
+    private var sumName = ""
     private var records = emptyList<CounterRecord>()
     private var range: ClosedRange<LocalDate> = LocalDate()..LocalDate()
     private var bars = emptyList<CountChart.Bar>()
@@ -91,7 +93,9 @@ class ChartActivity : MenuActivity() {
             val group =
                 storage.readGroups().find { it.id == intent.getLongExtra(RecordsActivity.EXTRA_GROUP_ID, -1) }
             names = group?.counterNames.orEmpty()
-            addsUp = group != null && group.showSum && names.size in 2..SERIES_COLORS.size
+            // Bars on top of each other wouldn't be as high as a sum in which counters are multiplied or subtracted
+            addsUp = group != null && group.showSum && group.isPlainSum && names.size in 2..SERIES_COLORS.size
+            sumName = group?.let { GroupNumbers.sumName(this, it) }.orEmpty()
             supportActionBar!!.title = group?.name
         }
         if (names.isEmpty()) {
@@ -156,7 +160,7 @@ class ChartActivity : MenuActivity() {
             addLegendRow(legend, if (isOnly) getString(R.string.overview_total) else names[index], colorOf(index))
         }
         if (indices.size > 1) {
-            addLegendRow(legend, getString(R.string.overview_sum), null)
+            addLegendRow(legend, sumName, null)
         }
         panel.tag = indices
 

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal">
+
+  <!-- All rows have the same IDs, so the screen keeps their contents itself -->
+  <com.google.android.material.checkbox.MaterialCheckBox
+      android:id="@+id/groupCounter"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:saveEnabled="false"
+      tools:text="Entered" />
+
+  <TextView
+      android:id="@+id/groupFactorSign"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:importantForAccessibility="no"
+      android:paddingStart="8dp"
+      android:paddingEnd="8dp"
+      android:text="×"
+      android:textSize="18sp"
+      tools:ignore="HardcodedText" />
+
+  <EditText
+      android:id="@+id/groupFactor"
+      android:layout_width="88dp"
+      android:layout_height="48dp"
+      android:digits="0123456789-.,"
+      android:gravity="center"
+      android:importantForAutofill="no"
+      android:inputType="numberDecimal|numberSigned"
+      android:maxLength="12"
+      android:saveEnabled="false"
+      android:selectAllOnFocus="true"
+      tools:ignore="LabelFor"
+      tools:text="-1" />
+
+</LinearLayout>
