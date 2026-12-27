@@ -17,10 +17,13 @@ import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
 import me.tsukanov.counter.domain.CountChart
 import me.tsukanov.counter.domain.CountPeriod
+import me.tsukanov.counter.domain.CounterColor
 import me.tsukanov.counter.domain.CounterRecord
+import me.tsukanov.counter.domain.SeriesColors
 import me.tsukanov.counter.view.BarChartView
 import me.tsukanov.counter.view.GroupNumbers
 import me.tsukanov.counter.view.Themes
+import me.tsukanov.counter.view.shades
 import org.joda.time.LocalDate
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -42,6 +45,9 @@ class ChartActivity : MenuActivity() {
     private var records = emptyList<CounterRecord>()
     private var range: ClosedRange<LocalDate> = LocalDate()..LocalDate()
     private var bars = emptyList<CountChart.Bar>()
+
+    /** By counter. */
+    private var colors = emptyList<Int>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Themes.initCurrentTheme(PreferenceManager.getDefaultSharedPreferences(this))
@@ -102,6 +108,7 @@ class ChartActivity : MenuActivity() {
             finish()
             return
         }
+        colors = readColors(storage.readColors())
         records = storage.readRecords(names)
         range = CountChart.range(records, LocalDate())
         showCharts()
@@ -157,7 +164,7 @@ class ChartActivity : MenuActivity() {
         // The title already names a single counter
         val isOnly = names.size == 1
         indices.forEach { index ->
-            addLegendRow(legend, if (isOnly) getString(R.string.overview_total) else names[index], colorOf(index))
+            addLegendRow(legend, if (isOnly) getString(R.string.overview_total) else names[index], colors[index])
         }
         if (indices.size > 1) {
             addLegendRow(legend, sumName, null)
@@ -171,7 +178,7 @@ class ChartActivity : MenuActivity() {
                     bars.map { shortName(it.key) },
                     if (unit == CountChart.Unit.DAY) DAYS_BEFORE_ROUND_LABEL else 0,
                     bars.map { bar -> indices.map { bar.totals[it] } },
-                    indices.map(::colorOf),
+                    indices.map { colors[it] },
                     goal,
                     if (goal == null) "" else getString(R.string.chart_goal, format(goal.toLong())),
                 )
@@ -201,10 +208,17 @@ class ChartActivity : MenuActivity() {
         legend.addView(row)
     }
 
-    private fun colorOf(index: Int): Int = if (names.size > 1 && index < SERIES_COLORS.size) {
-        ContextCompat.getColor(this, SERIES_COLORS[index])
-    } else {
-        MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0)
+    /** Counters have their own colors if the user gave them any, and in one chart no two have the same. */
+    private fun readColors(chosen: Map<String, CounterColor>): List<Int> {
+        val own = names.map { chosen[it]?.shades?.accent(this) }
+        val series = SERIES_COLORS.map { ContextCompat.getColor(this, it) }
+        if (addsUp) {
+            return SeriesColors.of(own, series)
+        }
+        val primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0)
+        return own.mapIndexed { index, color ->
+            color ?: series.getOrNull(index).takeIf { names.size > 1 } ?: primary
+        }
     }
 
     /** The goal that one bar can reach, if the counter has one for just this unit. */

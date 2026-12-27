@@ -1,6 +1,7 @@
 package me.tsukanov.counter.repository
 
 import me.tsukanov.counter.domain.CountPeriod
+import me.tsukanov.counter.domain.CounterColor
 import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
@@ -41,8 +42,20 @@ interface CounterStorage<T> {
     @Throws(MissingCounterException::class)
     fun readDetails(counterIdentifier: Any): CounterDetails
 
-    /** Replaces the note, the step and the goal of a counter. An empty note removes it, and a step can't be below 1. */
-    fun writeDetails(counterIdentifier: Any, note: String, step: Int, goal: Goal?)
+    /** Retrieves the colors of counters that have one, by name. */
+    fun readColors(): Map<String, CounterColor>
+
+    /**
+     * Replaces the note, the step, the goal and the color of a counter. An empty note removes it, and a step can't be
+     * below 1.
+     */
+    fun writeDetails(
+        counterIdentifier: Any,
+        note: String,
+        step: Int,
+        goal: Goal?,
+        color: CounterColor?,
+    )
 
     /** Renames a counter, keeping its records. Returns false if the new name is already taken. */
     fun rename(oldName: String, newName: String): Boolean

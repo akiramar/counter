@@ -7,6 +7,7 @@ A [tally counter](https://en.wikipedia.org/wiki/Tally_counter) for Android that 
 * Add any amount, now or at a past date and time, with a note if you like
 * All counters of a group on one screen, each with its own step
 * A goal per day, month, year or in total, with its progress
+* A color for each counter, also in groups, charts and on the widget
 * Counters and groups in your own order
 * Yearly totals and monthly averages, for single counters and for groups
 * Charts by hour, day, month or year

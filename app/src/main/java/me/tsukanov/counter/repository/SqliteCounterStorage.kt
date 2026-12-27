@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
 import me.tsukanov.counter.domain.CountPeriod
+import me.tsukanov.counter.domain.CounterColor
 import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
@@ -110,7 +111,7 @@ class SqliteCounterStorage(
 
     @Throws(MissingCounterException::class)
     override fun readDetails(counterIdentifier: Any): CounterDetails = helper.readableDatabase.rawQuery(
-        "SELECT note, created, step, goal, goal_period FROM counters WHERE name = ?",
+        "SELECT note, created, step, goal, goal_period, color FROM counters WHERE name = ?",
         arrayOf(counterIdentifier.toString()),
     ).use { cursor ->
         cursor.map {
@@ -121,11 +122,24 @@ class SqliteCounterStorage(
                 it.getInt(2).coerceAtLeast(1),
                 it.getInt(3).takeIf { amount -> amount > 0 }
                     ?.let { amount -> Goal(amount, CountPeriod.of(it.getString(4))) },
+                CounterColor.of(it.getString(5)),
             )
         }
     }.firstOrNull() ?: throw MissingCounterException("Unable find counter: $counterIdentifier")
 
-    override fun writeDetails(counterIdentifier: Any, note: String, step: Int, goal: Goal?) {
+    override fun readColors(): Map<String, CounterColor> =
+        helper.readableDatabase.rawQuery("SELECT name, color FROM counters WHERE color IS NOT NULL", null)
+            .use { cursor -> cursor.map { row -> CounterColor.of(row.getString(1))?.let { row.getString(0) to it } } }
+            .filterNotNull()
+            .toMap()
+
+    override fun writeDetails(
+        counterIdentifier: Any,
+        note: String,
+        step: Int,
+        goal: Goal?,
+        color: CounterColor?,
+    ) {
         helper.writableDatabase.update(
             "counters",
             ContentValues().apply {
@@ -133,10 +147,12 @@ class SqliteCounterStorage(
                 put("step", step.coerceAtLeast(1))
                 put("goal", goal?.amount)
                 put("goal_period", goal?.period?.name)
+                put("color", color?.name)
             },
             "name = ?",
             arrayOf(counterIdentifier.toString()),
         )
+        broadcastHelper.sendBroadcast(Actions.COUNTER_SET_CHANGE)
     }
 
     override fun rename(oldName: String, newName: String): Boolean {
@@ -522,6 +538,7 @@ class SqliteCounterStorage(
             addPositions(db)
             addGoals(db)
             addFactors(db)
+            addColors(db)
         }
 
         private fun createGroups(db: SQLiteDatabase) {
@@ -584,6 +601,10 @@ class SqliteCounterStorage(
             db.execSQL("ALTER TABLE counter_groups ADD COLUMN sum_start TEXT")
         }
 
+        private fun addColors(db: SQLiteDatabase) {
+            db.execSQL("ALTER TABLE counters ADD COLUMN color TEXT")
+        }
+
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
             if (oldVersion < 2) {
                 createGroups(db)
@@ -614,11 +635,14 @@ class SqliteCounterStorage(
             if (oldVersion < 10) {
                 addFactors(db)
             }
+            if (oldVersion < 11) {
+                addColors(db)
+            }
         }
     }
 
     private companion object {
-        const val SCHEMA = 10
+        const val SCHEMA = 11
         const val KIND_CLICK = "click"
         const val KIND_CORRECTION = "correction"
         const val KIND_SUMMARY = "summary"

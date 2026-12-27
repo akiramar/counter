@@ -1,0 +1,2 @@
+* Give a counter one of 8 colors when you add or edit it. The color is also in the menu, in charts and on the widget.
+* Counters of a group are on cards, with bigger numbers.

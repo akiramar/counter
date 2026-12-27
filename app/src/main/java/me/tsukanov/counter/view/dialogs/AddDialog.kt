@@ -14,14 +14,18 @@ import androidx.fragment.app.DialogFragment
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.activities.MainActivity
+import me.tsukanov.counter.domain.CounterColor
 import me.tsukanov.counter.domain.Goal
 import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.domain.IntegerCounter.Companion.valueCharLimit
 import me.tsukanov.counter.infrastructure.BroadcastHelper
+import me.tsukanov.counter.view.ColorInput
 import me.tsukanov.counter.view.CounterFragment
 import me.tsukanov.counter.view.GoalInput
 
 class AddDialog : DialogFragment() {
+    private var colorInput: ColorInput? = null
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val activity = activity as MainActivity?
 
@@ -35,6 +39,7 @@ class AddDialog : DialogFragment() {
         valueInput.filters = valueFilter
 
         val goalInput = GoalInput(dialogView, null)
+        colorInput = ColorInput(dialogView, null, savedInstanceState)
 
         val dialog: Dialog =
             AlertDialog.Builder(getActivity())
@@ -71,6 +76,7 @@ class AddDialog : DialogFragment() {
                         dialogView.findViewById<EditText>(R.id.edit_note).text.toString(),
                         dialogView.findViewById<EditText>(R.id.edit_step).text.toString().toIntOrNull() ?: 1,
                         goalInput.goal,
+                        colorInput!!.color,
                     )
                 }
                 .setNegativeButton(resources.getText(R.string.dialog_button_cancel), null)
@@ -85,14 +91,25 @@ class AddDialog : DialogFragment() {
         return dialog
     }
 
-    private fun addCounter(counter: IntegerCounter, note: String, step: Int, goal: Goal?) {
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        colorInput?.saveState(outState)
+    }
+
+    private fun addCounter(
+        counter: IntegerCounter,
+        note: String,
+        step: Int,
+        goal: Goal?,
+        color: CounterColor?,
+    ) {
         val storage = CounterApplication.component!!.localStorage()!!
         if (storage.readAll(false).any { it!!.name == counter.name }) {
             Toast.makeText(requireContext(), R.string.toast_name_taken, Toast.LENGTH_LONG).show()
             return
         }
         storage.write(counter)
-        storage.writeDetails(counter.name, note, step, goal)
+        storage.writeDetails(counter.name, note, step, goal, color)
         BroadcastHelper(requireContext()).sendSelectCounterBroadcast(counter.name)
     }
 

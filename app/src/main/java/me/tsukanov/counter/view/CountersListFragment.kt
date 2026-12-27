@@ -82,7 +82,11 @@ class CountersListFragment : ListFragment() {
 
         val storage = CounterApplication.component!!.localStorage()!!
         val counters = storage.readAll(false)
-        listAdapter = CountersListAdapter(requireActivity(), counters.associate { it!!.name to it.value.toLong() })
+        listAdapter = CountersListAdapter(
+            requireActivity(),
+            counters.associate { it!!.name to it.value.toLong() },
+            storage.readColors(),
+        )
         listAdapter!!.addAll(storage.readGroups().filter { it.counterNames.isNotEmpty() })
         listAdapter!!.addAll(counters)
         setListAdapter(listAdapter)

@@ -6,13 +6,16 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.activities.MainActivity
+import me.tsukanov.counter.domain.CounterColor
 import me.tsukanov.counter.infrastructure.BroadcastHelper
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
+import me.tsukanov.counter.view.shades
 
 /** Home screen widget that shows one counter with buttons to count up and down. */
 class CounterWidget : AppWidgetProvider() {
@@ -52,6 +55,7 @@ class CounterWidget : AppWidgetProvider() {
                 }
 
             views.setTextViewText(R.id.widgetName, counterName ?: "")
+            setColor(views, counter?.let { CounterApplication.component!!.localStorage()!!.readColors()[it.name] })
             if (counter != null) {
                 views.setTextViewText(R.id.widgetValue, counter.value.toString())
                 views.setViewVisibility(R.id.widgetValue, View.VISIBLE)
@@ -75,6 +79,27 @@ class CounterWidget : AppWidgetProvider() {
             }
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        /**
+         * The home screen looks up resources in its own theme, so the widget follows light and dark on its own. It also
+         * reuses the views, so everything has to be set back for a counter without a color.
+         */
+        private fun setColor(views: RemoteViews, color: CounterColor?) {
+            val shades = color?.shades
+            views.setInt(
+                android.R.id.background,
+                "setBackgroundResource",
+                shades?.widgetBackground ?: R.drawable.widget_background,
+            )
+            for (button in listOf(R.id.widgetDecrement, R.id.widgetIncrement)) {
+                views.setInt(
+                    button,
+                    "setBackgroundResource",
+                    shades?.widgetButton ?: R.drawable.widget_button_background,
+                )
+                views.setInt(button, "setColorFilter", if (shades == null) Color.TRANSPARENT else Color.WHITE)
+            }
         }
 
         private fun openCounterIntent(context: Context, appWidgetId: Int, counterName: String): PendingIntent {

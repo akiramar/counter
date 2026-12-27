@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Behind white text, the same in both themes -->
+  <color name="counter_blue">#2F6690</color>
+  <color name="counter_teal">#136F6B</color>
+  <color name="counter_green">#2E6B4A</color>
+  <color name="counter_purple">#5B4A8A</color>
+  <color name="counter_pink">#96406A</color>
+  <color name="counter_terracotta">#A8492B</color>
+  <color name="counter_brown">#7A4B32</color>
+  <color name="counter_gray">#4F5B66</color>
+  <!-- For text and lines -->
+  <color name="counter_blue_accent">#2F6690</color>
+  <color name="counter_teal_accent">#136F6B</color>
+  <color name="counter_green_accent">#2E6B4A</color>
+  <color name="counter_purple_accent">#5B4A8A</color>
+  <color name="counter_pink_accent">#96406A</color>
+  <color name="counter_terracotta_accent">#A8492B</color>
+  <color name="counter_brown_accent">#7A4B32</color>
+  <color name="counter_gray_accent">#4F5B66</color>
+  <!-- Behind a whole counter -->
+  <color name="counter_blue_card">#E1E6EF</color>
+  <color name="counter_teal_card">#DDE7EA</color>
+  <color name="counter_green_card">#E1E7E6</color>
+  <color name="counter_purple_card">#E7E2EF</color>
+  <color name="counter_pink_card">#EFE1EA</color>
+  <color name="counter_terracotta_card">#F2E2E1</color>
+  <color name="counter_brown_card">#ECE2E2</color>
+  <color name="counter_gray_card">#E6E5EA</color>
+</resources>

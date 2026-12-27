@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- For text and lines -->
+  <color name="counter_blue_accent">#62A7DC</color>
+  <color name="counter_teal_accent">#1FB2AC</color>
+  <color name="counter_green_accent">#3BB272</color>
+  <color name="counter_purple_accent">#A191CD</color>
+  <color name="counter_pink_accent">#D684AC</color>
+  <color name="counter_terracotta_accent">#EE8262</color>
+  <color name="counter_brown_accent">#BA977F</color>
+  <color name="counter_gray_accent">#929FAA</color>
+  <!-- Behind a whole counter -->
+  <color name="counter_blue_card">#23384A</color>
+  <color name="counter_teal_card">#183B3C</color>
+  <color name="counter_green_card">#22392F</color>
+  <color name="counter_purple_card">#332D48</color>
+  <color name="counter_pink_card">#4A293C</color>
+  <color name="counter_terracotta_card">#512C24</color>
+  <color name="counter_brown_card">#3F2D26</color>
+  <color name="counter_gray_card">#2F333A</color>
+</resources>

@@ -3,6 +3,7 @@ package me.tsukanov.counter.repository
 import android.app.Application
 import android.database.sqlite.SQLiteDatabase
 import me.tsukanov.counter.domain.CountPeriod
+import me.tsukanov.counter.domain.CounterColor
 import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
@@ -304,14 +305,32 @@ class SqliteCounterStorageTest {
         assertEquals("", storage.readDetails("P").note)
 
         assertEquals(1, storage.readDetails("P").step)
-        storage.writeDetails("P", " Two\nlines ", 20, null)
+        storage.writeDetails("P", " Two\nlines ", 20, null, null)
         storage.write(IntegerCounter("P", 5))
         storage.rename("P", "Q")
         assertEquals(CounterDetails("Two\nlines", created, 20), storage.readDetails("Q"))
 
-        storage.writeDetails("Q", " ", 0, null)
+        storage.writeDetails("Q", " ", 0, null, null)
         assertEquals(CounterDetails("", created, 1), storage.readDetails("Q"))
         assertThrows(MissingCounterException::class.java) { storage.readDetails("P") }
+    }
+
+    @Test
+    fun countersKeepTheirColor() {
+        storage.write(IntegerCounter("P"))
+        storage.write(IntegerCounter("Q"))
+        assertEquals(emptyMap<String, CounterColor>(), storage.readColors())
+        for (color in CounterColor.entries) {
+            storage.writeDetails("P", "", 1, null, color)
+            assertEquals(color, newStorage().readDetails("P").color)
+        }
+        storage.rename("P", "R")
+        assertEquals(mapOf("R" to CounterColor.GRAY), storage.readColors())
+
+        storage.writeDetails("R", "", 1, null, null)
+        assertNull(storage.readDetails("R").color)
+        assertEquals(emptyMap<String, CounterColor>(), storage.readColors())
+        assertNull(CounterColor.of("SOMETHING_NEWER"))
     }
 
     @Test
@@ -402,7 +421,7 @@ class SqliteCounterStorageTest {
 
         storage.writeOrder(listOf("C", "B", "A"))
         storage.rename("C", "X")
-        storage.writeDetails("B", "note", 5, null)
+        storage.writeDetails("B", "note", 5, null, null)
         listOf("E", "D").forEach { storage.write(IntegerCounter(it)) }
 
         assertEquals(listOf("X", "B", "A", "D", "E"), newStorage().readAll(false).map { it.name })
@@ -431,11 +450,11 @@ class SqliteCounterStorageTest {
         assertNull(storage.readDetails("P").goal)
 
         for (period in CountPeriod.entries) {
-            storage.writeDetails("P", "", 1, Goal(8, period))
+            storage.writeDetails("P", "", 1, Goal(8, period), null)
             assertEquals(Goal(8, period), newStorage().readDetails("P").goal)
         }
 
-        storage.writeDetails("P", "", 1, null)
+        storage.writeDetails("P", "", 1, null, null)
         assertNull(storage.readDetails("P").goal)
     }
 }

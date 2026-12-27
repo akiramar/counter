@@ -11,6 +11,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
@@ -103,9 +105,24 @@ class SeveralCountersFragment : CountingFragment() {
             }
             view.findViewById<View>(R.id.addButton).contentDescription =
                 getString(R.string.add_to_counter, counter.name)
-            goalProgress = GoalProgress(view, details.goal)
+            val shades = details.color?.shades
+            (view as MaterialCardView).setCardBackgroundColor(shades?.card(view.context) ?: plainCard(view))
+            if (shades != null) {
+                shades.tintFilled(view.findViewById(R.id.addButton))
+                shades.tintOutlined(view.findViewById(R.id.decreaseAmountButton))
+                shades.tintOutlined(view.findViewById(R.id.increaseAmountButton))
+            }
+            goalProgress = GoalProgress(view, details.goal, shades)
             amount = AmountInput(view, details.step, { canAdd(counter, it) }, ::add)
         }
+
+        /** A little darker or lighter than the screen, for a counter without a color. */
+        private fun plainCard(view: View): Int = MaterialColors.layer(
+            view,
+            com.google.android.material.R.attr.colorSurface,
+            com.google.android.material.R.attr.colorSurfaceVariant,
+            PLAIN_CARD_OPACITY,
+        )
 
         /** Returns the shown total. */
         fun update(): Int {
@@ -130,6 +147,7 @@ class SeveralCountersFragment : CountingFragment() {
     companion object {
         private val TAG: String = SeveralCountersFragment::class.java.simpleName
         private const val ARGUMENT_GROUP_ID = "groupId"
+        private const val PLAIN_CARD_OPACITY = 0.5f
 
         fun forGroup(id: Long): SeveralCountersFragment = SeveralCountersFragment().apply {
             arguments = Bundle().apply { putLong(ARGUMENT_GROUP_ID, id) }

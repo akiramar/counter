@@ -221,6 +221,16 @@
   <string name="chart_summaries_hidden">Godišnji zbrojevi uneseni bez točnih vremena nisu u ovom grafikonu.</string>
   <string name="chart_goal">Cilj %s</string>
   <string name="goal">Cilj</string>
+  <string name="counter_color">Boja: %1$s</string>
+  <string name="color_none">Bez boje</string>
+  <string name="color_blue">Plava</string>
+  <string name="color_teal">Tirkizna</string>
+  <string name="color_green">Zelena</string>
+  <string name="color_purple">Ljubičasta</string>
+  <string name="color_pink">Ružičasta</string>
+  <string name="color_terracotta">Terakota</string>
+  <string name="color_brown">Smeđa</string>
+  <string name="color_gray">Siva</string>
   <string name="goal_optional">Cilj (nije obavezno)</string>
   <string name="goal_progress_total">Cilj: %1$s / %2$s</string>
   <string name="goal_progress_year">Ove godine: %1$s / %2$s</string>

@@ -8,6 +8,7 @@ Counter+ is a simple tally counter that also remembers when you counted. Keep as
 * Use the volume keys or the home screen widget to count by one step
 * Show one counter, or all counters of a group on one screen
 * Set a goal per day, month, year or in total, and see how far you are
+* Give counters colors, also in groups, charts and on the widget
 * Add a note to a record
 
 <b>Look back</b>

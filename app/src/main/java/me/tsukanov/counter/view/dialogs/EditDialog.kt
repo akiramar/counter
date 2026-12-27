@@ -20,12 +20,15 @@ import me.tsukanov.counter.domain.IntegerCounter
 import me.tsukanov.counter.domain.IntegerCounter.Companion.valueCharLimit
 import me.tsukanov.counter.infrastructure.BroadcastHelper
 import me.tsukanov.counter.repository.exceptions.MissingCounterException
+import me.tsukanov.counter.view.ColorInput
 import me.tsukanov.counter.view.CounterFragment
 import me.tsukanov.counter.view.GoalInput
 import me.tsukanov.counter.widget.WidgetCounters
 import org.joda.time.DateTime
 
 class EditDialog : DialogFragment() {
+    private var colorInput: ColorInput? = null
+
     @SuppressLint("SetTextI18n")
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val oldName = requireArguments().getString(BUNDLE_ARGUMENT_NAME)
@@ -53,6 +56,7 @@ class EditDialog : DialogFragment() {
         stepInput.setText(details.step.toString())
 
         val goalInput = GoalInput(dialogView, details.goal)
+        colorInput = ColorInput(dialogView, details.color, savedInstanceState)
 
         val dialog: Dialog =
             AlertDialog.Builder(getActivity())
@@ -99,6 +103,7 @@ class EditDialog : DialogFragment() {
                         noteInput.text.toString(),
                         stepInput.text.toString().toIntOrNull() ?: 1,
                         goalInput.goal,
+                        colorInput!!.color,
                     )
 
                     BroadcastHelper(requireContext()).sendSelectCounterBroadcast(newName)
@@ -113,6 +118,11 @@ class EditDialog : DialogFragment() {
         )
 
         return dialog
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        colorInput?.saveState(outState)
     }
 
     private fun readDetails(counterName: String): CounterDetails = try {

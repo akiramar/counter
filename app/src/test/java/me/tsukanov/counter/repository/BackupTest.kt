@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import me.tsukanov.counter.SharedPrefKeys
 import me.tsukanov.counter.domain.CountPeriod
+import me.tsukanov.counter.domain.CounterColor
 import me.tsukanov.counter.domain.CounterDetails
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.CounterRecord
@@ -43,7 +44,7 @@ class BackupTest {
         storage.writeGroup(
             CounterGroup(null, "Both", listOf("P \"č\", 1", "R"), showSum = false, showRatio = true, note = "Why"),
         )
-        storage.writeDetails("R", "Two\nlines \"č\"", 20, Goal(8, CountPeriod.DAY))
+        storage.writeDetails("R", "Two\nlines \"č\"", 20, Goal(8, CountPeriod.DAY), CounterColor.PINK)
         storage.writeGroup(
             CounterGroup(
                 null,
@@ -161,7 +162,8 @@ class BackupTest {
                 it - "note" - "created" - "step" - "shown" -
                     "position" -
                     "goal" -
-                    "goal_period"
+                    "goal_period" -
+                    "color"
             }
         }
 

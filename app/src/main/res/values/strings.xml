@@ -223,6 +223,16 @@
   <string name="chart_summaries_hidden">Yearly totals entered without exact times are not in this chart.</string>
   <string name="chart_goal">Goal %s</string>
   <string name="goal">Goal</string>
+  <string name="counter_color">Color: %1$s</string>
+  <string name="color_none">None</string>
+  <string name="color_blue">Blue</string>
+  <string name="color_teal">Teal</string>
+  <string name="color_green">Green</string>
+  <string name="color_purple">Purple</string>
+  <string name="color_pink">Pink</string>
+  <string name="color_terracotta">Terracotta</string>
+  <string name="color_brown">Brown</string>
+  <string name="color_gray">Gray</string>
   <string name="goal_optional">Goal (optional)</string>
   <string name="goal_progress_total">Goal: %1$s / %2$s</string>
   <string name="goal_progress_year">This year: %1$s / %2$s</string>
