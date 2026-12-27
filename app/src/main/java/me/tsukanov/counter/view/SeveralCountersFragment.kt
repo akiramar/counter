@@ -16,7 +16,9 @@ import com.google.android.material.color.MaterialColors
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
+import me.tsukanov.counter.activities.CalendarActivity
 import me.tsukanov.counter.activities.GroupActivity
+import me.tsukanov.counter.activities.RecordsActivity
 import me.tsukanov.counter.domain.CountPeriod
 import me.tsukanov.counter.domain.CounterGroup
 import me.tsukanov.counter.domain.IntegerCounter
@@ -42,12 +44,18 @@ class SeveralCountersFragment : CountingFragment() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId != R.id.menu_edit_group) {
-            return super.onOptionsItemSelected(item)
-        }
-        startActivity(
-            Intent(requireContext(), GroupActivity::class.java).putExtra(GroupActivity.EXTRA_GROUP_ID, groupId),
-        )
+        val intent =
+            when (item.itemId) {
+                R.id.menu_edit_group ->
+                    Intent(requireContext(), GroupActivity::class.java).putExtra(GroupActivity.EXTRA_GROUP_ID, groupId)
+
+                R.id.menu_calendar ->
+                    Intent(requireContext(), CalendarActivity::class.java)
+                        .putExtra(RecordsActivity.EXTRA_GROUP_ID, groupId)
+
+                else -> return super.onOptionsItemSelected(item)
+            }
+        startActivity(intent)
         return true
     }
 

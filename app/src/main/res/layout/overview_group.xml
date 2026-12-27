@@ -22,6 +22,14 @@
         tools:text="P, R" />
 
     <ImageButton
+        android:id="@+id/groupCalendar"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_calendar"
+        tools:ignore="ContentDescription" />
+
+    <ImageButton
         android:id="@+id/groupChart"
         android:layout_width="48dp"
         android:layout_height="48dp"

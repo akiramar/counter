@@ -10,15 +10,20 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.preference.CheckBoxPreference
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
+import me.tsukanov.counter.domain.FirstWeekday
 import me.tsukanov.counter.infrastructure.AutoBackupJob
 import me.tsukanov.counter.repository.AutoBackup
 import me.tsukanov.counter.view.Themes.Companion.getCurrent
+import org.joda.time.LocalDate
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class SettingsFragment : PreferenceFragmentCompat() {
     private val recordsFilePicker =
@@ -61,6 +66,11 @@ class SettingsFragment : PreferenceFragmentCompat() {
                     resources.getString(getCurrent(sharedPrefs).labelId),
                 )
 
+            findPreference<ListPreference>(SharedPrefKeys.FIRST_WEEKDAY.key)!!.apply {
+                entryValues = FirstWeekday.entries.map { it.name }.toTypedArray()
+                entries = FirstWeekday.entries.map(::nameOf).toTypedArray()
+            }
+
             findPreference<Preference>(KEY_RESET_COUNTERS)!!.onPreferenceClickListener =
                 Preference.OnPreferenceClickListener { p: Preference? ->
                     showResetAllDialog()
@@ -91,6 +101,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
         } catch (e: NullPointerException) {
             Log.e(TAG, "Unable to retrieve one of the preferences", e)
         }
+    }
+
+    /** Names of days come from Android, in the language of the app. */
+    private fun nameOf(weekday: FirstWeekday): String {
+        val day = weekday.day ?: return getString(R.string.settings_theme_system)
+        return SimpleDateFormat("cccc", Locale.getDefault())
+            .format(LocalDate().withDayOfWeek(day).toDate())
+            .replaceFirstChar { it.titlecase() }
     }
 
     private fun pickFileOnClick(key: String, failure: Int, pick: () -> Unit) {

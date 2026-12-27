@@ -20,7 +20,8 @@ object GroupNumbers {
         group.sumName.ifEmpty { context.getString(R.string.overview_sum) }
 
     /** The counters of a group, with the factors that aren't 1. */
-    fun describe(group: CounterGroup): String = group.counterNames.joinToString { name ->
-        group.factors[name]?.let { "$name × ${format(it)}" } ?: name
-    }
+    fun describe(group: CounterGroup): String = group.counterNames.joinToString { describe(group, it) }
+
+    fun describe(group: CounterGroup, counterName: String): String =
+        group.factors[counterName]?.let { "$counterName × ${format(it)}" } ?: counterName
 }

@@ -190,6 +190,13 @@ class OverviewActivity : MenuActivity() {
                 startActivity(Intent(this@OverviewActivity, ChartActivity::class.java).putExtras(target))
             }
         }
+        view.findViewById<View>(R.id.groupCalendar).apply {
+            visibility = if (overview.rows.isEmpty()) View.GONE else View.VISIBLE
+            contentDescription = getString(R.string.calendar_named, title)
+            setOnClickListener {
+                startActivity(Intent(this@OverviewActivity, CalendarActivity::class.java).putExtras(target))
+            }
+        }
         if (overview.rows.isNotEmpty()) {
             val table = view.findViewById<TableLayout>(R.id.groupTable)
             addHeader(table, headers, sumOf, showRatio)

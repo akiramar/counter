@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
@@ -18,6 +19,8 @@ import android.widget.TextView
 import me.tsukanov.counter.CounterApplication
 import me.tsukanov.counter.R
 import me.tsukanov.counter.SharedPrefKeys
+import me.tsukanov.counter.activities.CalendarActivity
+import me.tsukanov.counter.activities.RecordsActivity
 import me.tsukanov.counter.domain.CounterColor
 import me.tsukanov.counter.domain.Goal
 import me.tsukanov.counter.domain.IntegerCounter
@@ -163,6 +166,14 @@ class CounterFragment : CountingFragment() {
 
             R.id.menu_edit -> {
                 showEditDialog()
+                return true
+            }
+
+            R.id.menu_calendar -> {
+                startActivity(
+                    Intent(requireContext(), CalendarActivity::class.java)
+                        .putExtra(RecordsActivity.EXTRA_COUNTER_NAME, counter!!.name),
+                )
                 return true
             }
 

@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+  <com.google.android.material.appbar.MaterialToolbar
+      android:id="@+id/calendarToolbar"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:minHeight="?attr/actionBarSize"
+      app:navigationIcon="@drawable/ic_back" />
+
+  <ScrollView
+      android:layout_width="match_parent"
+      android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="24dp">
+
+      <LinearLayout
+          android:id="@+id/calendarStreaks"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:baselineAligned="false"
+          android:orientation="horizontal"
+          android:paddingStart="4dp"
+          android:paddingTop="12dp"
+          android:paddingEnd="4dp"
+          android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+          <TextView
+              android:id="@+id/currentStreak"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:fontFamily="sans-serif-medium"
+              android:textColor="?attr/colorOnSurface"
+              android:textSize="24sp" />
+
+          <TextView
+              android:id="@+id/currentStreakLabel"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:gravity="center_horizontal"
+              android:paddingStart="4dp"
+              android:paddingEnd="4dp"
+              android:textColor="?attr/colorOnSurfaceVariant"
+              android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+          <TextView
+              android:id="@+id/longestStreak"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:fontFamily="sans-serif-medium"
+              android:textColor="?attr/colorOnSurface"
+              android:textSize="24sp" />
+
+          <TextView
+              android:id="@+id/longestStreakLabel"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:gravity="center_horizontal"
+              android:paddingStart="4dp"
+              android:paddingEnd="4dp"
+              android:textColor="?attr/colorOnSurfaceVariant"
+              android:textSize="12sp"
+              android:text="@string/calendar_longest" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+          <TextView
+              android:id="@+id/reachedDays"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:fontFamily="sans-serif-medium"
+              android:textColor="?attr/colorOnSurface"
+              android:textSize="24sp" />
+
+          <TextView
+              android:id="@+id/reachedDaysLabel"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:gravity="center_horizontal"
+              android:paddingStart="4dp"
+              android:paddingEnd="4dp"
+              android:textColor="?attr/colorOnSurfaceVariant"
+              android:textSize="12sp" />
+
+        </LinearLayout>
+
+      </LinearLayout>
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="8dp"
+          android:gravity="center_vertical"
+          android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/calendarPrevious"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/chart_previous"
+            android:src="@drawable/ic_previous"
+            app:tint="@color/arrow" />
+
+        <TextView
+            android:id="@+id/calendarMonth"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textSize="18sp" />
+
+        <ImageButton
+            android:id="@+id/calendarNext"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/chart_next"
+            android:src="@drawable/ic_next"
+            app:tint="@color/arrow" />
+
+      </LinearLayout>
+
+      <LinearLayout
+          android:id="@+id/calendarWeekdays"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:paddingBottom="4dp" />
+
+      <LinearLayout
+          android:id="@+id/calendarWeeks"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="vertical" />
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="4dp"
+          android:gravity="center_vertical"
+          android:orientation="horizontal"
+          android:paddingStart="4dp"
+          android:paddingEnd="0dp">
+
+        <TextView
+            android:id="@+id/calendarSelection"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/calendarRecords"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/grouping_none" />
+
+      </LinearLayout>
+
+      <LinearLayout
+          android:id="@+id/calendarMembers"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="vertical"
+          android:paddingStart="4dp"
+          android:paddingEnd="12dp"
+          android:paddingBottom="8dp" />
+
+      <TextView
+          android:id="@+id/calendarTotal"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:paddingStart="4dp"
+          android:paddingEnd="4dp"
+          android:textColor="?attr/colorOnSurface"
+          android:textSize="16sp" />
+
+      <TextView
+          android:id="@+id/calendarNotes"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="12dp"
+          android:paddingStart="4dp"
+          android:paddingEnd="4dp"
+          android:textColor="?attr/colorOnSurfaceVariant"
+          android:textSize="12sp" />
+
+    </LinearLayout>
+
+  </ScrollView>
+
+</LinearLayout>

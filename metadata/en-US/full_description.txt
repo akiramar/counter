@@ -14,6 +14,7 @@ Counter+ is a simple tally counter that also remembers when you counted. Keep as
 <b>Look back</b>
 * Totals and monthly averages for every year
 * Charts by hour, day, month or year
+* A calendar for counters and groups, with the total of every day, and how many days in a row you counted or reached your daily goal
 * All records in a table, summed by day, month or year if you like
 * Edit or delete any record
 * Put counters into groups to add them up or compare them

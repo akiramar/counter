@@ -57,6 +57,10 @@
         android:parentActivityName=".activities.OverviewActivity" />
 
     <activity
+        android:name=".activities.CalendarActivity"
+        android:label="@string/calendar" />
+
+    <activity
         android:name=".activities.OrderActivity"
         android:label="@string/menu_order" />
 

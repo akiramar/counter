@@ -1,0 +1,3 @@
+* A calendar shows the total of every day, and how many days in a row you counted or reached your daily goal. Open it from the menu of a counter or a group, or from the overview.
+* The calendar of a group shows its sum, or how many of its counters were done each day.
+* A setting for the first day of the week.

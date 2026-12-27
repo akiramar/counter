@@ -20,6 +20,7 @@ enum class SharedPrefKeys(
     SHOW_NOTES("showNotes"),
     COUNT_PERIOD("countPeriod", isText = true),
     CHART_UNIT("chartUnit", isText = true),
+    FIRST_WEEKDAY("firstWeekday", isText = true),
     RECORD_GROUPING("recordGrouping", isText = true),
 
     /** The folder isn't kept in backups, because another phone wouldn't let the app use it. */

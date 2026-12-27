@@ -39,6 +39,7 @@
   <string name="settings_title">Postavke</string>
   <string name="settings_display">Prikaz</string>
   <string name="settings_theme">Tema</string>
+  <string name="settings_first_weekday">Prvi dan tjedna</string>
   <string name="settings_theme_light">Svijetla</string>
   <string name="settings_theme_dark">Tamna</string>
   <string name="settings_theme_auto_battery">Prema štednji baterije</string>
@@ -62,7 +63,7 @@
   <string name="settings_version_title">Verzija</string>
   <string name="menu_about">O aplikaciji</string>
   <string name="about_details">Autori, licenca i privatnost</string>
-  <string name="about_text">Brojač koji pamti vrijeme svakog zapisa, s ciljevima, skupinama, grafikonima i zbrojevima po godinama.\n\nAutor: akiramar. <a href="https://github.com/akiramar/counter/tree/counter-plus">Izvorni kod</a>\n\nOvo je izmijenjena verzija aplikacije Counter, čiji su autori gentlecat i suradnici. Nije službena verzija te aplikacije. <a href="https://github.com/gentlecat/counter">Izvorna aplikacija</a>\n\nObje su dostupne pod licencom Apache 2.0.\n\nAplikacija ne prikuplja nikakve podatke. Tvoji podaci ostaju na ovom uređaju, osim ako ih izvezeš ili ih uređaj sam sigurnosno kopira.</string>
+  <string name="about_text">Brojač koji pamti vrijeme svakog zapisa, s ciljevima, skupinama, grafikonima, kalendarima i zbrojevima po godinama.\n\nAutor: akiramar. <a href="https://github.com/akiramar/counter/tree/counter-plus">Izvorni kod</a>\n\nOvo je izmijenjena verzija aplikacije Counter, čiji su autori gentlecat i suradnici. Nije službena verzija te aplikacije. <a href="https://github.com/gentlecat/counter">Izvorna aplikacija</a>\n\nObje su dostupne pod licencom Apache 2.0.\n\nAplikacija ne prikuplja nikakve podatke. Tvoji podaci ostaju na ovom uređaju, osim ako ih izvezeš ili ih uređaj sam sigurnosno kopira.</string>
   <string name="about_license">Licenca</string>
   <string name="settings_reset_all_title">Resetiraj sve brojače</string>
   <string name="settings_wipe_title">Ukloni sve brojače</string>
@@ -90,7 +91,7 @@
   <string name="settings_tip_original_title">Počasti izvornog autora kavom</string>
   <string name="settings_tip_original_summary">Ide na gentlecat, za aplikaciju Counter na kojoj se temelji ova aplikacija</string>
   <string name="settings_tip_fork_title">Počasti me kavom</string>
-  <string name="settings_tip_fork_summary">Ide na akiramar, za datume i bilješke uz zapise, pregled s grafikonima, skupine, ciljeve, više brojača na jednom ekranu i sigurnosnu kopiju</string>
+  <string name="settings_tip_fork_summary">Ide na akiramar, za datume i bilješke uz zapise, pregled s grafikonima i kalendarima, skupine, ciljeve, boje, više brojača na jednom ekranu i automatsku sigurnosnu kopiju</string>
   <string name="settings_wipe_confirmation">Želiš li zaista ukloniti sve brojače? Izbrisat će se i svi zapisi.</string>
   <string name="settings_wipe_confirmation_yes">Ukloni sve</string>
   <string name="settings_reset_all_confirmation">Želiš li zaista resetirati sve brojače?</string>
@@ -237,4 +238,36 @@
   <string name="goal_progress_month">Ovaj mjesec: %1$s / %2$s</string>
   <string name="goal_progress_day">Danas: %1$s / %2$s</string>
   <string name="chart_hint">Dodirni stupac za njegove brojke</string>
+  <string name="calendar">Kalendar</string>
+  <string name="calendar_named">Kalendar: %s</string>
+  <plurals name="calendar_streak">
+    <item quantity="one">dan zaredom</item>
+    <item quantity="few">dana zaredom</item>
+    <item quantity="other">dana zaredom</item>
+  </plurals>
+  <string name="calendar_longest">najduži niz</string>
+  <plurals name="calendar_days_goal">
+    <item quantity="one">dan s ciljem u mjesecu</item>
+    <item quantity="few">dana s ciljem u mjesecu</item>
+    <item quantity="other">dana s ciljem u mjesecu</item>
+  </plurals>
+  <plurals name="calendar_days_counted">
+    <item quantity="one">dan s unosom u mjesecu</item>
+    <item quantity="few">dana s unosom u mjesecu</item>
+    <item quantity="other">dana s unosom u mjesecu</item>
+  </plurals>
+  <plurals name="calendar_days_all">
+    <item quantity="one">dan sa svim brojačima u mjesecu</item>
+    <item quantity="few">dana sa svim brojačima u mjesecu</item>
+    <item quantity="other">dana sa svim brojačima u mjesecu</item>
+  </plurals>
+  <string name="calendar_hint">Dodirni dan za njegove zapise</string>
+  <string name="calendar_total">%1$s (%2$s): %3$s</string>
+  <string name="calendar_goal_reached">cilj ispunjen</string>
+  <string name="calendar_today">danas</string>
+  <string name="calendar_legend_goal">Puna boja znači da je ispunjen cilj od %s na dan. Niz broji dane zaredom s ispunjenim ciljem, a današnji ulazi u niz čim ga ispuniš.</string>
+  <string name="calendar_legend_counted">Što je boja jača, to je brojka veća u odnosu na ostale dane u mjesecu. Niz broji dane zaredom s unosom, a današnji ulazi u niz čim nešto uneseš.</string>
+  <string name="calendar_legend_sum">Što je boja jača, to je zbroj veći u odnosu na ostale dane u mjesecu. Niz broji dane zaredom s bilo kojim unosom u skupini, a današnji ulazi u niz čim nešto uneseš.</string>
+  <string name="calendar_legend_share">Broj pokazuje koliko je brojača uspjelo: oni s dnevnim ciljem kad ga ispune, a ostali kad imaju unos. Puna boja znači da su uspjeli svi. Niz broji dane zaredom u kojima su uspjeli svi, a današnji ulazi u niz čim svi uspiju.</string>
+  <string name="calendar_summaries_hidden">Godišnji zbrojevi uneseni bez točnih vremena nisu u kalendaru.</string>
 </resources>

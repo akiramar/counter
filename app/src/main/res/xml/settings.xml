@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:fitsSystemWindows="true">
 
   <PreferenceCategory android:title="@string/settings_controls">
@@ -31,6 +32,12 @@
         android:icon="@drawable/ic_palette"
         android:key="theme"
         android:title="@string/settings_theme" />
+    <ListPreference
+        android:defaultValue="SYSTEM"
+        android:icon="@drawable/ic_calendar"
+        android:key="firstWeekday"
+        android:title="@string/settings_first_weekday"
+        app:useSimpleSummaryProvider="true" />
     <CheckBoxPreference
         android:defaultValue="false"
         android:icon="@drawable/ic_brightness"

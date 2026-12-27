@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:layout_margin="1dp"
+    android:orientation="vertical"
+    android:paddingStart="3dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="3dp"
+    android:paddingBottom="5dp">
+
+  <TextView
+      android:id="@+id/dayDate"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:importantForAccessibility="no"
+      android:includeFontPadding="false"
+      android:paddingStart="4dp"
+      android:paddingEnd="0dp"
+      android:textColor="?attr/colorOnSurfaceVariant"
+      android:textSize="11sp"
+      tools:text="10" />
+
+  <TextView
+      android:id="@+id/dayTotal"
+      android:layout_width="match_parent"
+      android:layout_height="28dp"
+      android:fontFamily="sans-serif-medium"
+      android:gravity="center"
+      android:importantForAccessibility="no"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:textSize="20sp"
+      app:autoSizeMaxTextSize="20sp"
+      app:autoSizeMinTextSize="8sp"
+      app:autoSizeStepGranularity="1sp"
+      app:autoSizeTextType="uniform"
+      tools:text="20" />
+
+</LinearLayout>

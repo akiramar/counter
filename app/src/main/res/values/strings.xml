@@ -40,6 +40,7 @@
   <string name="settings_title">Settings</string>
   <string name="settings_display">Display</string>
   <string name="settings_theme">Theme</string>
+  <string name="settings_first_weekday">First day of the week</string>
   <string name="settings_theme_light">Light</string>
   <string name="settings_theme_dark">Dark</string>
   <string name="settings_theme_auto_battery">Set by Battery Saver</string>
@@ -63,7 +64,7 @@
   <string name="settings_version_title">Version</string>
   <string name="menu_about">About</string>
   <string name="about_details">Authors, license and privacy</string>
-  <string name="about_text">A tally counter that remembers when you counted, with goals, groups, charts and yearly totals.\n\nMade by akiramar. <a href="https://github.com/akiramar/counter/tree/counter-plus">Source code</a>\n\nThis is a modified version of Counter by gentlecat and its contributors. It isn\'t an official version of that app. <a href="https://github.com/gentlecat/counter">Original app</a>\n\nBoth are available under the Apache License 2.0.\n\nThe app doesn\'t collect any information. Your data stays on this device, unless you export it or your device backs it up.</string>
+  <string name="about_text">A tally counter that remembers when you counted, with goals, groups, charts, calendars and yearly totals.\n\nMade by akiramar. <a href="https://github.com/akiramar/counter/tree/counter-plus">Source code</a>\n\nThis is a modified version of Counter by gentlecat and its contributors. It isn\'t an official version of that app. <a href="https://github.com/gentlecat/counter">Original app</a>\n\nBoth are available under the Apache License 2.0.\n\nThe app doesn\'t collect any information. Your data stays on this device, unless you export it or your device backs it up.</string>
   <string name="about_license">License</string>
   <string name="settings_reset_all_title">Reset all counters</string>
   <string name="settings_wipe_title">Remove all counters</string>
@@ -91,7 +92,7 @@
   <string name="settings_tip_original_title">Buy the original author a coffee</string>
   <string name="settings_tip_original_summary">Goes to gentlecat, who made Counter, the app this one is based on</string>
   <string name="settings_tip_fork_title">Buy me a coffee</string>
-  <string name="settings_tip_fork_summary">Goes to akiramar, who added dates and notes for records, the overview with charts, groups, goals, several counters on one screen and backup</string>
+  <string name="settings_tip_fork_summary">Goes to akiramar, who added dates and notes for records, the overview with charts and calendars, groups, goals, colors, several counters on one screen and automatic backup</string>
   <string name="settings_wipe_confirmation">Do you really want to remove all counters? All records will be deleted too.</string>
   <string name="settings_wipe_confirmation_yes">Remove all</string>
   <string name="settings_reset_all_confirmation">Do you really want to reset all counters?</string>
@@ -239,4 +240,32 @@
   <string name="goal_progress_month">This month: %1$s / %2$s</string>
   <string name="goal_progress_day">Today: %1$s / %2$s</string>
   <string name="chart_hint">Tap a bar for its numbers</string>
+  <string name="calendar">Calendar</string>
+  <string name="calendar_named">Calendar: %s</string>
+  <plurals name="calendar_streak">
+    <item quantity="one">day in a row</item>
+    <item quantity="other">days in a row</item>
+  </plurals>
+  <string name="calendar_longest">longest streak</string>
+  <plurals name="calendar_days_goal">
+    <item quantity="one">day with goal reached in the month</item>
+    <item quantity="other">days with goal reached in the month</item>
+  </plurals>
+  <plurals name="calendar_days_counted">
+    <item quantity="one">day counted in the month</item>
+    <item quantity="other">days counted in the month</item>
+  </plurals>
+  <plurals name="calendar_days_all">
+    <item quantity="one">day with all counters in the month</item>
+    <item quantity="other">days with all counters in the month</item>
+  </plurals>
+  <string name="calendar_hint">Tap a day for its records</string>
+  <string name="calendar_total">%1$s (%2$s): %3$s</string>
+  <string name="calendar_goal_reached">goal reached</string>
+  <string name="calendar_today">today</string>
+  <string name="calendar_legend_goal">A full color means that the goal of %s per day was reached. Days in a row are those with the goal reached, and today counts once you reach it.</string>
+  <string name="calendar_legend_counted">The stronger the color, the more was counted compared to other days of the month. Days in a row are those on which you counted, and today counts once you do.</string>
+  <string name="calendar_legend_sum">The stronger the color, the higher the sum compared to other days of the month. Days in a row are those on which you counted anything in the group, and today counts once you do.</string>
+  <string name="calendar_legend_share">The number says how many counters were done: those with a daily goal when it was reached, the others when anything was counted. A full color means all of them. Days in a row are those with all done, and today counts once all are.</string>
+  <string name="calendar_summaries_hidden">Yearly totals entered without exact times are not in the calendar.</string>
 </resources>
